@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラウザゲーム コレクション</title>
+<link rel="icon" href="img/micro.jpg">
+<meta property="og:title" content="ブラウザゲーム コレクション">
+<meta property="og:image" content="https://mtvmtvmtv2021-qaz.github.io/games/img/micro.jpg">
+<meta name="claude:search" content="自作のブラウザゲームをまとめたゲーム棚のようなサイト。3Dアクション、ホラー、シューティング、ゾンビRPG、推理アドベンチャー、タイピングRPGの8作品を並べ、ジャンルで絞り込んで、そのまま遊びに行ける。ポートフォリオ、作品一覧、リンク集。">
+<meta name="description" content="無料・登録不要でブラウザから遊べる自作ゲームのまとめ。3Dアクション、ホラー、シューティング、ゾンビサバイバル、推理ミステリー、タイピングRPGなど8作品。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: わくわくする放課後のゲーム屋さん。にぎやかだけど読みやすく
+   IDEA: ゲームソフトがずらりと並ぶ「棚」。カードはカートリッジ
+   PICTURE: 全作品のアイコンが木の棚に立てて並ぶヒーロー
+   COLOUR and TYPE: 夜の黒板色＋信号の黄＋赤。見出しはDotGothic16、本文はZen Kaku Gothic New
+   LAYOUT: タイトル→棚→ジャンル切替→カートリッジの格子→フッター */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#17140f);--ink:light-dark(#1c1914,#f3eee4);--sub:light-dark(#5d564b,#b9b0a1);--card:light-dark(#fffdf8,#221e17);--line:light-dark(#ddd5c6,#3a342a);--yel:#ffc928;--red:#ff4a3d;--wood:light-dark(#b9834d,#6e4a2a);--wood2:light-dark(#8e5f33,#4a301a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,.dot{font-family:"DotGothic16","Zen Kaku Gothic New",monospace;font-weight:400}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-top:clamp(28px,5vw,64px)}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.02em}
+.hero h1 span{color:var(--red)}
+.hero p{margin:14px 0 0;max-width:36em;color:var(--sub);font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
+.facts li{border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:15px}
+.facts li:first-child{background:var(--yel);color:#1c1914;border-color:var(--yel)}
+.shelf{margin-top:clamp(24px,4vw,44px);position:relative}
+.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);align-items:end;padding:0 clamp(8px,2vw,24px)}
+.row a{display:block;aspect-ratio:3/4;border-radius:10px 10px 4px 4px;background:#0c0b09;padding:7% 7% 0;box-shadow:0 10px 18px -8px rgba(0,0,0,.55),inset 0 -14px 0 rgba(255,255,255,.07);transform-origin:bottom center;transition:transform .25s}
+.row a:nth-child(odd){transform:rotate(-2deg)}
+.row a:nth-child(3n){transform:translateY(4px) rotate(1.5deg)}
+.row a:hover,.row a:focus-visible{transform:translateY(-10px) rotate(0)}
+.row img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;image-rendering:auto}
+.plank{height:22px;background:linear-gradient(var(--wood),var(--wood2));border-radius:4px;box-shadow:0 14px 24px -12px rgba(0,0,0,.6)}
+.plank::after{content:"";display:block;height:4px;background:rgba(255,255,255,.18);border-radius:4px 4px 0 0}
+@media(max-width:600px){.row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:0}.row a:nth-child(n+5){margin-top:-6px}}
+</style>
+<header class="hero wrap">
+  <h1>ブラウザゲーム<br><span>コレクション</span></h1>
+  <p>これまでに作って公開したゲームをまとめました。どれも無料で、インストールも登録もいりません。気になるゲームを選んで、そのまま遊んでください。</p>
+  <ul class="facts"><li id="count">8作品</li><li>無料</li><li>登録不要</li><li>ブラウザで遊べる</li></ul>
+  <div class="shelf" aria-label="作品の棚">
+    <div class="row" id="row"></div>
+    <div class="plank"></div>
+  </div>
+</header>
+
+<style>
+.list{padding-block:clamp(36px,5vw,64px)}
+.bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
+.bar h2{font-size:clamp(26px,3.4vw,34px);margin:0;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,.btn:focus-visible,.row a:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.cart{background:var(--card);border:2px solid var(--line);border-radius:18px 18px 10px 10px;padding:14px;display:flex;flex-direction:column;position:relative}
+.cart::before{content:"";position:absolute;top:-2px;left:50%;translate:-50% 0;width:34%;height:7px;background:var(--line);border-radius:0 0 6px 6px}
+.pic{position:relative;border-radius:10px;overflow:hidden;background:#0c0b09}
+.pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.new{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-family:"DotGothic16",monospace;font-size:14px;padding:2px 10px;border-radius:6px}
+.cart h3{font-size:22px;line-height:1.2;margin:14px 0 6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.tags li{font-size:13px;font-weight:700;padding:1px 10px;border-radius:6px;background:light-dark(#ece5d6,#332d23);color:var(--sub)}
+.cart p{margin:0 0 16px;color:var(--sub);font-size:15.5px;flex:1}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--yel);color:#1c1914;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #c99a00;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.src{font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+.empty{padding:40px;text-align:center;color:var(--sub);border:2px dashed var(--line);border-radius:14px}
+</style>
+<main class="list wrap">
+  <div class="bar">
+    <h2>作品いちらん</h2>
+    <div class="chips" id="chips" role="group" aria-label="ジャンルでしぼりこむ"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+footer{border-top:2px solid var(--line);padding-block:28px 40px;color:var(--sub);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="wrap">
+  <span>ぜんぶのゲームはGitHub Pagesで公開しています。</span>
+  <a href="https://github.com/mtvmtvmtv2021-qaz">GitHubのページを見る</a>
+</div></footer>
+
+<script>
+{
+const B='https://mtvmtvmtv2021-qaz.github.io/', G='https://github.com/mtvmtvmtv2021-qaz/';
+const games=[
+ {id:'micro',t:'ミクロ・アドベンチャー',url:B+'micro-adventure/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','アクション'],isNew:true,
+  d:'身長3cmになって、虫の王国になった家を探検する3Dアクション。武器をクラフトし、乗り物に乗って、2階や庭まで冒険しよう。'},
+ {id:'neji',t:'ねじまきランド',url:B+'nejimaki-land/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','ホラー'],
+  d:'ゼンマイ人形が動きだす夜のテーマパークから脱出する一人称3Dホラー。からくりパズルを解いて時計塔をめざそう。'},
+ {id:'bunbou',t:'ブンボウ・ストライク',url:B+'bunbou-strike/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','シューティング'],
+  d:'えんぴつや定規などの文房具を改造して戦う、レトロ風の一人称3Dサバゲー。巨大な怪物も待ちかまえている。'},
+ {id:'sky',t:'スカイ・ストライカー',url:B+'sky-striker/',src:G+'sky-striker',g:['3D','シューティング'],
+  d:'戦闘機を後ろから見る迫力の3Dシューティング。ストーリー付きの全40ステージ、39種類の機体を集めて強化できる。スマホでも遊べる。'},
+ {id:'zombie',t:'ZOMBIE APOCALYPSE',url:B+'zombie-apocalypse/',src:G+'zombie-apocalypse',g:['2D','RPG'],
+  d:'崩壊した日本を生きのびるドット絵のゾンビサバイバルRPG。武器集め、仲間、基地の防衛、乗り物や戦闘メカも登場。'},
+ {id:'tantei',t:'名探偵〇〇',url:B+'meitantei/',src:G+'meitantei',g:['2D','ミステリー'],
+  d:'俳優探偵になって証拠を集め、証言の矛盾を見抜くドット絵の推理アドベンチャー。全8事件と隠し事件、助手は3人から選べる。'},
+ {id:'daken',t:'打鍵無双：1秒で魔王を刻め',url:B+'dakenmusou/',src:G+'dakenmusou',g:['2D','タイピング'],
+  d:'キーを打つたび忍者がワープして斬る、爆速タイピング×育成RPG。コンボで背景が変わり、覚醒モードで無双しよう。'},
+ {id:'shinkai',t:'深海タイピングマスター',url:B,src:G+'mtvmtvmtv2021-qaz.github.io',g:['2D','タイピング'],
+  d:'潜水艇「マティ号」で深海を探検するタイピングRPG。実在する300種の魚とバトルして、仲間にしよう。'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMG={};
+document.querySelectorAll('#imgs img').forEach(i=>IMG[i.dataset.id]=i.getAttribute('src'));
+const img=id=>IMG[id]||('img/'+id+'.jpg');
+document.getElementById('count').textContent=games.length+'作品';
+document.getElementById('row').innerHTML=games.map(x=>`<a href="${esc(x.url)}" title="${esc(x.t)}" aria-label="${esc(x.t)}をあそぶ"><img src="${img(x.id)}" alt=""></a>`).join('');
+const genres=['すべて','3D','2D','アクション','シューティング','ホラー','RPG','ミステリー','タイピング'];
+let cur='すべて';
+try{const s=localStorage.getItem('genre');if(genres.includes(s))cur=s}catch(e){}
+const chips=document.getElementById('chips'),grid=document.getElementById('grid');
+function render(){
+  chips.innerHTML=genres.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${g===cur}">${esc(g)}</button>`).join('');
+  const list=games.filter(x=>cur==='すべて'||x.g.includes(cur));
+  grid.innerHTML=list.length?list.map(x=>`<article class="cart">
+    <div class="pic"><img src="${img(x.id)}" alt="${esc(x.t)}の画像" loading="lazy">${x.isNew?'<span class="new">NEW</span>':''}</div>
+    <h3>${esc(x.t)}</h3>
+    <ul class="tags">${x.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
+    <p>${esc(x.d)}</p>
+    <div class="acts"><a class="btn" href="${esc(x.url)}">あそぶ ▶</a><a class="src" href="${esc(x.src)}">GitHub</a></div>
+  </article>`).join(''):'<p class="empty">このジャンルの作品はまだありません。</p>';
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.g;try{localStorage.setItem('genre',cur)}catch(e){}render()});
+render();
+}
+</script>
+</body>
+</html>
