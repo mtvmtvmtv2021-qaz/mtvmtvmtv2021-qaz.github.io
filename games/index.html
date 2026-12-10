@@ -119,6 +119,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .meter i{display:block;height:100%;width:0;background:#c8f7c5}
 .screen a{color:#1c1914;background:var(--yel);text-decoration:none;padding:8px 22px;border-radius:10px;font-size:20px}
 .boot.flash .screen{background:#effff0}
+.blink{animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:0}}
 .cap{color:#fff;font-family:"DotGothic16",monospace;font-size:clamp(20px,4.6vw,28px);text-align:center;min-height:1.4em;margin:0}
 .cap b{color:var(--yel);font-weight:400}
 .pad{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
@@ -216,23 +217,22 @@ function play(g,from){
   setCap(`<b>${esc(g.t)}</b> をセット！`);
   document.getElementById('bootX').focus();
   const W=cart2.parentElement.offsetWidth,down=W*.1;
-  cart2.animate([{transform:'translateY(-120vh)'},{transform:'translateY(-22px)',offset:.55},{transform:'translateY(-22px)',offset:.75},{transform:`translateY(${down}px)`}],{duration:1500,easing:'ease-in-out',fill:'forwards'});
-  later(()=>{snd('clack');cons.animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(0)'}],{duration:220});setCap('ガシャン！')},1450);
+  cart2.animate([{transform:'translateY(-120vh)'},{transform:'translateY(-22px)',offset:.55},{transform:'translateY(-22px)',offset:.75},{transform:`translateY(${down}px)`}],{duration:2400,easing:'ease-in-out',fill:'forwards'});
+  later(()=>{snd('clack');cons.animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(0)'}],{duration:220});setCap('ガシャン！')},2350);
   later(()=>{boot.classList.add('pw','flash');snd('start');setCap('スイッチ ON！');
-    later(()=>boot.classList.remove('flash'),180);
+    later(()=>boot.classList.remove('flash'),220);
     scr.innerHTML=`<div class="t">${esc(g.t)}</div><div class="s">NOW LOADING</div><div class="meter"><i id="bar"></i></div>`;
-    document.getElementById('bar').animate([{width:'0%'},{width:'100%'}],{duration:1600,fill:'forwards',easing:'steps(10)'});
-  },1950);
+    document.getElementById('bar').animate([{width:'0%'},{width:'100%'}],{duration:2800,fill:'forwards',easing:'steps(10)'});
+  },3100);
   later(()=>{
     setCap('じゅんび OK！');
     if(framed){scr.innerHTML=`<div class="t">${esc(g.t)}</div><a href="${esc(g.url)}">あそぶ ▶</a>`;scr.querySelector('a').focus()}
-    else{scr.innerHTML=`<div class="t">START!</div>`;later(()=>{location.href=g.url},500)}
-  },3700);
+    else{scr.innerHTML=`<div class="t blink">START!</div><div class="s">まもなく はじまるよ</div>`;later(()=>{location.href=g.url},2000)}
+  },6100);
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-play]');if(!a)return;
   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const g=games.find(x=>x.id===a.dataset.play);if(!g)return;
   e.preventDefault();play(g,a);
 });
