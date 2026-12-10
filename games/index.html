@@ -41,14 +41,14 @@ a{color:inherit}
 .facts li:first-child{background:var(--yel);color:#1c1914;border-color:var(--yel)}
 .shelf{margin-top:clamp(24px,4vw,44px);position:relative}
 .row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);align-items:end;padding:0 clamp(8px,2vw,24px)}
-.row a{display:block;aspect-ratio:3/4;border-radius:10px 10px 4px 4px;background:#0c0b09;padding:7% 7% 0;box-shadow:0 10px 18px -8px rgba(0,0,0,.55),inset 0 -14px 0 rgba(255,255,255,.07);transform-origin:bottom center;transition:transform .25s}
-.row a:nth-child(odd){transform:rotate(-2deg)}
-.row a:nth-child(3n){transform:translateY(4px) rotate(1.5deg)}
-.row a:hover,.row a:focus-visible{transform:translateY(-10px) rotate(0)}
+.row .sb{display:block;width:100%;border:0;cursor:pointer;aspect-ratio:3/4;border-radius:10px 10px 4px 4px;background:#0c0b09;padding:7% 7% 0;box-shadow:0 10px 18px -8px rgba(0,0,0,.55),inset 0 -14px 0 rgba(255,255,255,.07);transform-origin:bottom center;transition:transform .25s}
+.row .sb:nth-child(odd){transform:rotate(-2deg)}
+.row .sb:nth-child(3n){transform:translateY(4px) rotate(1.5deg)}
+.row .sb:hover,.row .sb:focus-visible{transform:translateY(-10px) rotate(0)}
 .row img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;image-rendering:auto}
 .plank{height:22px;background:linear-gradient(var(--wood),var(--wood2));border-radius:4px;box-shadow:0 14px 24px -12px rgba(0,0,0,.6)}
 .plank::after{content:"";display:block;height:4px;background:rgba(255,255,255,.18);border-radius:4px 4px 0 0}
-@media(max-width:600px){.row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:0}.row a:nth-child(n+5){margin-top:-6px}}
+@media(max-width:600px){.row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:0}.row .sb:nth-child(n+5){margin-top:-6px}}
 </style>
 <header class="hero wrap">
   <h1>ブラウザゲーム<br><span>コレクション</span></h1>
@@ -67,7 +67,7 @@ a{color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips button:focus-visible,.btn:focus-visible,.row a:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.chips button:focus-visible,.btn:focus-visible,.row .sb:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
 .cart{background:var(--card);border:2px solid var(--line);border-radius:18px 18px 10px 10px;padding:14px;display:flex;flex-direction:column;position:relative}
 .cart::before{content:"";position:absolute;top:-2px;left:50%;translate:-50% 0;width:34%;height:7px;background:var(--line);border-radius:0 0 6px 6px}
@@ -79,7 +79,7 @@ a{color:inherit}
 .tags li{font-size:13px;font-weight:700;padding:1px 10px;border-radius:6px;background:light-dark(#ece5d6,#332d23);color:var(--sub)}
 .cart p{margin:0 0 16px;color:var(--sub);font-size:15.5px;flex:1}
 .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--yel);color:#1c1914;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #c99a00;transition:transform .12s,box-shadow .12s}
+.btn{font:inherit;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--yel);color:#1c1914;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #c99a00;transition:transform .12s,box-shadow .12s}
 .btn:hover{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
 .src{font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
 .empty{padding:40px;text-align:center;color:var(--sub);border:2px dashed var(--line);border-radius:14px}
@@ -170,7 +170,7 @@ const IMG={};
 document.querySelectorAll('#imgs img').forEach(i=>IMG[i.dataset.id]=i.getAttribute('src'));
 const img=id=>IMG[id]||('img/'+id+'.jpg');
 document.getElementById('count').textContent=games.length+'作品';
-document.getElementById('row').innerHTML=games.map(x=>`<a href="${esc(x.url)}" data-play="${esc(x.id)}" title="${esc(x.t)}" aria-label="${esc(x.t)}をあそぶ"><img src="${img(x.id)}" alt=""></a>`).join('');
+document.getElementById('row').innerHTML=games.map(x=>`<button type="button" class="sb" data-play="${esc(x.id)}" title="${esc(x.t)}" aria-label="${esc(x.t)}をあそぶ"><img src="${img(x.id)}" alt=""></button>`).join('');
 const genres=['すべて','3D','2D','アクション','シューティング','ホラー','RPG','ミステリー','タイピング'];
 let cur='すべて';
 try{const s=localStorage.getItem('genre');if(genres.includes(s))cur=s}catch(e){}
@@ -183,7 +183,7 @@ function render(){
     <h3>${esc(x.t)}</h3>
     <ul class="tags">${x.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
     <p>${esc(x.d)}</p>
-    <div class="acts"><a class="btn" href="${esc(x.url)}" data-play="${esc(x.id)}">あそぶ ▶</a><a class="src" href="${esc(x.src)}">GitHub</a></div>
+    <div class="acts"><button type="button" class="btn" data-play="${esc(x.id)}">あそぶ ▶</button><a class="src" href="${esc(x.src)}">GitHub</a></div>
   </article>`).join(''):'<p class="empty">このジャンルの作品はまだありません。</p>';
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.g;try{localStorage.setItem('genre',cur)}catch(e){}render()});
@@ -231,8 +231,7 @@ function play(g,from){
   },6100);
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-play]');if(!a)return;
-  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('button[data-play]');if(!a)return;
   const g=games.find(x=>x.id===a.dataset.play);if(!g)return;
   e.preventDefault();play(g,a);
 });
