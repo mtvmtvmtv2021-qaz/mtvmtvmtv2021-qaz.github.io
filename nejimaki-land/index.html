@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-UHO7F6eAqSxEK9ZZpyqTuMDcy6gA84svmgU2TCOcOO4=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-2NrVwaKbCnJOEhRk9w7c4Z5iNUxYsvy0rmI1YQDWxwM=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -96,6 +96,9 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
 #nCode{text-transform:uppercase;letter-spacing:.15em}
 .qb.on{background:var(--brass);color:#1a1208}
 .obtn{font-size:16px;padding:8px 16px;background:transparent;color:var(--ink);border:2px solid var(--brass)}
+#nStat{margin:8px 0 0;font-size:15px;line-height:1.6}#nStat:not(:empty){padding:10px 12px;background:rgba(201,162,74,.16);border:1px solid var(--brass);border-radius:6px}
+.obtn:disabled{opacity:.35;cursor:not-allowed}
+#howto{margin:14px auto 0;max-width:430px;text-align:left}#howto summary{cursor:pointer;color:var(--brass);text-align:center;min-height:32px}#howto .keys{margin-top:8px}
 #nList{list-style:none;padding:0;margin:4px 0 0;font-size:14px}
 #netHud{position:fixed;left:12px;bottom:10px;font-size:13px;color:#9fd0ff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;display:none}
 #downOv{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(60,0,10,.55);z-index:3;text-align:center;pointer-events:none}
@@ -134,6 +137,17 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
   <h1>ねじまきランド</h1>
   <p class="sub">止まった時計塔と、ゼンマイ仕掛けのマスコット</p>
   <p class="story">気がつくと、閉園した夜の遊園地に立っていた。正門は、止まった時計塔といっしょに、かたく閉ざされている。<br>園内のどこかで、カチ、カチ、とゼンマイの音がする──</p>
+
+  <div class="diff"><button class="dbtn" data-d="0">かんたん</button><button class="dbtn" data-d="1" id="go" autofocus>ふつう</button><button class="dbtn" data-d="2">むずかしい</button></div>
+
+  <div class="orow" id="qRow"><span class="small" style="margin:0">画質</span><button class="obtn qb" data-q="auto">自動</button><button class="obtn qb" data-q="low">軽い</button><button class="obtn qb" data-q="high">きれい</button></div>
+  <p class="small" id="qNote" style="margin-top:2px"></p>
+  <div id="online"><div class="orow"><label for="nName">なまえ</label><input id="nName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="10文字まで"></div>
+   <div class="orow"><button class="obtn" id="nHost">みんなで遊ぶ（ルームを作る）</button></div>
+   <div class="orow"><input id="nCode" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ルームコード8文字" inputmode="latin" enterkeyhint="go"><button class="obtn" id="nJoin">参加する</button><button class="obtn" id="nCancel" hidden>やめる</button></div>
+   <p id="nStat" role="status" aria-live="polite"></p><ul id="nList"></ul></div>
+  <p class="small" id="best"></p>
+  <details id="howto"><summary>操作方法</summary>
   <div class="keys">
     <span>↑ ↓ / W S</span><span>前に進む・うしろに下がる</span>
     <span>← → / A D</span><span>向きを変える</span>
@@ -146,14 +160,7 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
     <span>スマホ</span><span>画面のボタンでも遊べます</span>
     <span>P / Esc</span><span>一時停止</span>
   </div>
-  <div class="diff"><button class="dbtn" data-d="0">かんたん</button><button class="dbtn" data-d="1" id="go" autofocus>ふつう</button><button class="dbtn" data-d="2">むずかしい</button></div>
-  <p class="small" id="best"></p>
-  <div class="orow" id="qRow"><span class="small" style="margin:0">画質</span><button class="obtn qb" data-q="auto">自動</button><button class="obtn qb" data-q="low">軽い</button><button class="obtn qb" data-q="high">きれい</button></div>
-  <p class="small" id="qNote" style="margin-top:2px"></p>
-  <div id="online"><div class="orow"><label for="nName">なまえ</label><input id="nName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="10文字まで"></div>
-   <div class="orow"><button class="obtn" id="nHost">みんなで遊ぶ（ルームを作る）</button></div>
-   <div class="orow"><input id="nCode" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ルームコード8文字" inputmode="latin"><button class="obtn" id="nJoin">参加する</button></div>
-   <p id="nStat" class="small"></p><ul id="nList"></ul></div>
+  </details>
   <p class="small">キーボードだけで遊べます。ヘッドホン推奨。オンラインで最大4人まで一緒に遊べます。ゼンマイの音が近いほど、人形も近い。</p>
 </div></div>
 <div class="ov" id="pause"><div class="box"><h2>一時停止</h2><div id="netMenu"></div><button id="resume">つづける（Enter）</button></div></div>
@@ -1458,14 +1465,19 @@ function netSend(to,d){if(NET.tr)NET.tr.send(to,d);}
 
 // ---- ロビー ----
 const GH_URL='https://mtvmtvmtv2021-qaz.github.io/nejimaki-land/';
-function lobby(t){$('nStat').textContent=t;}
+function lobby(t){$('nStat').textContent=t;showStat();}
+function showStat(){const e=$('nStat');if(!e.textContent)return;try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}$('nCancel').hidden=!NET.mode||running;}
 function lobbyGH(){const st=$('nStat');st.textContent='オンラインは、Claude の画面の中では通信が止められていて使えません。下のボタンで公開版を開いてね。';
   const a=document.createElement('a');a.href=GH_URL;a.target='_blank';a.rel='noopener noreferrer';a.textContent='公開版（GitHub）を開く';a.className='obtn';a.style.cssText='display:inline-block;margin-top:8px;text-decoration:none;padding:10px 16px';
-  st.appendChild(document.createElement('br'));st.appendChild(a);const u=document.createElement('div');u.textContent=GH_URL;u.style.cssText='font-size:13px;opacity:.7;margin-top:4px;overflow-wrap:anywhere';st.appendChild(u);}
+  st.appendChild(document.createElement('br'));st.appendChild(a);const u=document.createElement('div');u.textContent=GH_URL;u.style.cssText='font-size:13px;opacity:.7;margin-top:4px;overflow-wrap:anywhere';st.appendChild(u);showStat();}
 function lobbyList(){const ul=$('nList');ul.textContent='';if(NET.mode!=='host')return;const me=document.createElement('li');me.textContent='★ '+(NET.name||'ホスト')+'（ホスト）';ul.appendChild(me);
   for(const R of NET.remotes.values()){const li=document.createElement('li');li.textContent='・'+R.name;ul.appendChild(li);}}
 function readName(){NET.name=cleanStr($('nName').value,10);try{localStorage.setItem('nj_name',NET.name)}catch(e){}}
 $('nName').value=NET.name;
+try{if(innerHeight>=900)$('howto').open=true;}catch(e){}
+$('nCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('nJoin').click();}});
+$('nCode').addEventListener('input',()=>{const v=$('nCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v!==$('nCode').value)$('nCode').value=v;});
+$('nCancel').addEventListener('click',()=>{if(running)return;netStop();document.querySelector('.diff').style.display='';lobby('やめました。もう一度ためせます');$('nCancel').hidden=true;});
 document.querySelectorAll('.qb').forEach(b=>{b.classList.toggle('on',b.dataset.q===QUALITY);b.addEventListener('click',()=>{if(b.dataset.q===QUALITY)return;try{localStorage.setItem('nj_q',b.dataset.q)}catch(e){}location.reload();});});
 $('qNote').textContent=(LOW?'いまは「軽い」画質で動いています':'いまは「きれい」画質で動いています')+(QUALITY==='auto'?'（この端末に合わせて自動で選びました）':'');
 $('nHost').addEventListener('click',()=>{if(NET.mode)return;readName();
@@ -1477,7 +1489,8 @@ $('nHost').addEventListener('click',()=>{if(NET.mode)return;readName();
 $('nJoin').addEventListener('click',()=>{if(NET.mode)return;readName();
   const raw=String($('nCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const code=window.NJ_LOCAL&&raw.startsWith('LOCAL')?raw:raw;
   const body=code.startsWith('LOCAL')?code.slice(5):code;
-  if(body.length!==8||[...body].some(ch=>!NCH.includes(ch))){lobby('ルームコードは8文字です（英大文字と数字）');return;}
+  if(body.length!==8){lobby('ルームコードは8文字です（いま '+body.length+'文字）');return;}
+  if([...body].some(ch=>!NCH.includes(ch))){lobby('ルームコードには 0（ゼロ）・O（オー）・1（イチ）・I（アイ）は使われていません。もう一度確かめてね');return;}
   if(!netAvailable()&&!(window.NJ_LOCAL&&code.startsWith('LOCAL'))){lobbyGH();return;}
   NET.mode='guest';NET.code=code;lobby('オンライン用のサーバーに接続しています…');initAudio();document.querySelector('.diff').style.display='none';
   NET.tr=mkTransport(code,false,{open(){},connected(){netSend('host',{t:'hello',v:NET_VER,name:NET.name});lobby('ホストの開始を待っています…');},
@@ -1746,6 +1759,7 @@ function endIntro(){
 /* ---------- input ---------- */
 function setPause(v){if(!running||ended)return;paused=v;$('pause').classList.toggle('on',v);if(v){$('resume').focus();netMenu();}if(AC&&!NET.mode){if(v)AC.suspend();else AC.resume();}}
 addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if(intro>=0&&!e.repeat&&['Space','Enter','KeyE','Escape'].includes(e.code)){endIntro();return;}
