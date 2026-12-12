@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-BVlbg4z90MnlgttSDsKFmEwy+BOIfepQm6P2ickc6LE=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-5646rkgIU/phjpH+AWEhesz0j9xOIOUk2DjGtQv8t44=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -93,6 +93,7 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
 .orow{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0;flex-wrap:wrap}
 #online input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;background:#140e0a;color:var(--ink);border:1px solid var(--brass);border-radius:4px;width:12em;text-transform:none}
 #nCode{text-transform:uppercase;letter-spacing:.15em}
+.qb.on{background:var(--brass);color:#1a1208}
 .obtn{font-size:16px;padding:8px 16px;background:transparent;color:var(--ink);border:2px solid var(--brass)}
 #nList{list-style:none;padding:0;margin:4px 0 0;font-size:14px}
 #netHud{position:fixed;left:12px;bottom:10px;font-size:13px;color:#9fd0ff;text-shadow:0 0 6px #000;z-index:2;pointer-events:none;display:none}
@@ -144,6 +145,8 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
   </div>
   <div class="diff"><button class="dbtn" data-d="0">かんたん</button><button class="dbtn" data-d="1" id="go" autofocus>ふつう</button><button class="dbtn" data-d="2">むずかしい</button></div>
   <p class="small" id="best"></p>
+  <div class="orow" id="qRow"><span class="small" style="margin:0">画質</span><button class="obtn qb" data-q="auto">自動</button><button class="obtn qb" data-q="low">軽い</button><button class="obtn qb" data-q="high">きれい</button></div>
+  <p class="small" id="qNote" style="margin-top:2px"></p>
   <div id="online"><div class="orow"><label for="nName">なまえ</label><input id="nName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="10文字まで"></div>
    <div class="orow"><button class="obtn" id="nHost">みんなで遊ぶ（ルームを作る）</button></div>
    <div class="orow"><input id="nCode" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ルームコード8文字" inputmode="latin"><button class="obtn" id="nJoin">参加する</button></div>
@@ -201,15 +204,18 @@ const NOTES={
 };
 
 /* ---------- three setup ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<1.5,powerPreference:'high-performance'});
-const PR_MAX=Math.min(devicePixelRatio,1.25);let prNow=PR_MAX;renderer.setPixelRatio(prNow);
+let QUALITY='auto';try{QUALITY=localStorage.getItem('nj_q')||'auto'}catch(e){}
+const LOWDEV=/CrOS/.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+const LOW=QUALITY==='low'||(QUALITY==='auto'&&LOWDEV);
+const renderer=new THREE.WebGLRenderer({antialias:!LOW&&devicePixelRatio<1.5,powerPreference:'high-performance',precision:LOW?'mediump':'highp'});
+const PR_MAX=LOW?Math.min(devicePixelRatio,0.8):Math.min(devicePixelRatio,1.25),PR_MIN=LOW?0.45:0.6;let prNow=PR_MAX;renderer.setPixelRatio(prNow);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x070a1a);
 scene.fog=new THREE.FogExp2(0x070a1a,0.06);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,400);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,LOW?260:400);
 camera.rotation.order='YXZ';
 scene.add(camera);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
@@ -333,7 +339,7 @@ const lights=[];
   const L=new THREE.PointLight(col,i===5||i===6?1.2:1.0,i===5||i===6?14:11,1.4);L.position.set(px,3.3,pz);
   lights.push({L,base:L.intensity,ph:R()*10,bulb});
 });
-const LPOOL=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xffffff,0,11,1.4);scene.add(l);return l;});let lpT=0,lpSel=[];
+const LPOOL=(LOW?[0,1]:[0,1,2,3]).map(()=>{const l=new THREE.PointLight(0xffffff,0,11,1.4);scene.add(l);return l;});let lpT=0,lpSel=[];
 function lightPool(dt){lpT-=dt;if(lpT<=0){lpT=0.3;const cx0=camera.position.x,cz0=camera.position.z;lpSel=lights.slice().sort((a,b)=>Math.hypot(a.L.position.x-cx0,a.L.position.z-cz0)-Math.hypot(b.L.position.x-cx0,b.L.position.z-cz0)).slice(0,LPOOL.length);}
   LPOOL.forEach((l,i)=>{const s0=lpSel[i];if(!s0){l.intensity=0;return;}l.position.copy(s0.L.position);l.color.copy(s0.L.color);l.distance=s0.L.distance;l.intensity=s0.L.intensity;});}
 // 生け垣の上の電飾
@@ -623,7 +629,7 @@ function bfs(sx,sy,tx,ty){
   if(prev[t]===-1)return[];const path=[];let i=t;while(i!==s){path.push([i%W,(i/W)|0]);i=prev[i];}return path.reverse();
 }
 let toastTimer=0;
-const _dom={};function setHtml(id,v){if(_dom[id]!==v){_dom[id]=v;$(id).innerHTML=v;}}function setText(id,v){if(_dom['t'+id]!==v){_dom['t'+id]=v;$(id).textContent=v;}}function setOp(id,v){if(_dom['o'+id]!==v){_dom['o'+id]=v;$(id).style.opacity=v;}}
+let promptT=0;const _dom={};function setHtml(id,v){if(_dom[id]!==v){_dom[id]=v;$(id).innerHTML=v;}}function setText(id,v){if(_dom['t'+id]!==v){_dom['t'+id]=v;$(id).textContent=v;}}function setOp(id,v){if(_dom['o'+id]!==v){_dom['o'+id]=v;$(id).style.opacity=v;}}
 const SHARE_RE=/ガチャ|ワニたたき|ゴーカート|観覧車|カップ|見つかった|歯車|時計塔|正門|停電|電気|パーン|風船|ミニ人形|びっくり箱|迷子|おばけ屋敷|ゼンマイを巻く|からくり錠|人形が来る|ドカン|つかまった|ページ|メモ|人形をはね|参加|退出/;
 function toast(t,dur=4){const el=$('toast');el.textContent=t;el.style.opacity=1;toastTimer=dur;if(NET.mode==='host'&&NET.remotes.size&&SHARE_RE.test(t))netSend('*',{t:'msg',x:String(t).slice(0,120),d:Math.min(8,dur)});}
 function objective(){
@@ -932,13 +938,13 @@ function frame(now){
     if(droneG)droneG.gain.setTargetAtTime(active&&!ended?((doll.state==='chase'||doll.state==='frenzy')?0.09:lvl*0.05):0,AC.currentTime,0.4);
   }
   // prompt
-  if(active&&!ended&&!PZ.on&&!(P.down>0)){const tg=P.hidden?{h:1}:findTarget();setHtml('prompt',P.hidden?'<b>E</b>屋台から出る':(tg?`<b>E</b>${label(tg)}${NET.mode==='guest'&&!GUEST_OK.includes(tg.kind)?'（ホスト専用）':''}`:''));}else setHtml('prompt','');
+  promptT-=dt;if(active&&!ended&&!PZ.on&&!(P.down>0)){if(promptT>0){}else{promptT=0.1;const tg=P.hidden?{h:1}:findTarget();setHtml('prompt',P.hidden?'<b>E</b>屋台から出る':(tg?`<b>E</b>${label(tg)}${NET.mode==='guest'&&!GUEST_OK.includes(tg.kind)?'（ホスト専用）':''}`:''));}}else setHtml('prompt','');
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}
   perfAdapt(dt);
   renderer.render(scene,camera);
 }
 let pfT=0,pfN=0;function perfAdapt(dt){pfT+=dt;pfN++;if(pfT<2)return;const fps=pfN/pfT;pfT=0;pfN=0;
-  let np=prNow;if(fps<40)np=Math.max(0.6,prNow-0.15);else if(fps>56&&prNow<PR_MAX)np=Math.min(PR_MAX,prNow+0.1);
+  let np=prNow;if(fps<40)np=Math.max(PR_MIN,prNow-0.15);else if(fps>56&&prNow<PR_MAX)np=Math.min(PR_MAX,prNow+0.1);
   if(Math.abs(np-prNow)>0.01){prNow=np;renderer.setPixelRatio(prNow);renderer.setSize(innerWidth,innerHeight);}}
 requestAnimationFrame(frame);
 
@@ -1448,6 +1454,8 @@ function lobbyList(){const ul=$('nList');ul.textContent='';if(NET.mode!=='host')
   for(const R of NET.remotes.values()){const li=document.createElement('li');li.textContent='・'+R.name;ul.appendChild(li);}}
 function readName(){NET.name=cleanStr($('nName').value,10);try{localStorage.setItem('nj_name',NET.name)}catch(e){}}
 $('nName').value=NET.name;
+document.querySelectorAll('.qb').forEach(b=>{b.classList.toggle('on',b.dataset.q===QUALITY);b.addEventListener('click',()=>{if(b.dataset.q===QUALITY)return;try{localStorage.setItem('nj_q',b.dataset.q)}catch(e){}location.reload();});});
+$('qNote').textContent=(LOW?'いまは「軽い」画質で動いています':'いまは「きれい」画質で動いています')+(QUALITY==='auto'?'（この端末に合わせて自動で選びました）':'');
 $('nHost').addEventListener('click',()=>{if(NET.mode)return;readName();
   if(!netAvailable()&&!window.NJ_LOCAL){lobby('オンラインは GitHub Pages 版（インターネット接続あり）で遊べます');return;}
   NET.mode='host';NET.code=(window.NJ_LOCAL?'LOCAL':'')+netCode();lobby('ルームを準備中…');
