@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-XPE3f+mSoG9Ic97t7hYcDe2UEXp9ZZFkLIKwQYyDvOo=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-BVlbg4z90MnlgttSDsKFmEwy+BOIfepQm6P2ickc6LE=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -201,8 +201,8 @@ const NOTES={
 };
 
 /* ---------- three setup ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<1.5,powerPreference:'high-performance'});
+const PR_MAX=Math.min(devicePixelRatio,1.25);let prNow=PR_MAX;renderer.setPixelRatio(prNow);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 document.body.prepend(renderer.domElement);
@@ -310,6 +310,12 @@ wallCells.forEach(([x,y])=>{
   }
 });
 
+// 電球をまとめて描くための入れ物（何百個あっても1回で描ける）
+function bulbCloud(list,size,fogOn){const n=list.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),base=new Float32Array(n*3);const c=new THREE.Color();
+  list.forEach((b,i)=>{pos.set([b.x,b.y,b.z],i*3);c.setHex(b.c);base.set([c.r,c.g,c.b],i*3);col.set([c.r,c.g,c.b],i*3);});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.PointsMaterial({size,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:fogOn,sizeAttenuation:true});
+  const pts=new THREE.Points(g,m);pts.userData.base=base;pts.frustumCulled=false;return pts;}
 // glow sprite
 const glowTex=tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);});
 function glow(color,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(size,size,1);return s;}
@@ -324,12 +330,16 @@ const lights=[];
   const cap2=new THREE.Mesh(new THREE.ConeGeometry(0.26,0.22,6),ironMat);cap2.position.y=3.78;g.add(cap2);
   const bulb=glow(col,1.2);bulb.position.y=3.5;g.add(bulb);
   scene.add(g);boxes.push({x0:px-0.15,x1:px+0.15,z0:pz-0.15,z1:pz+0.15});
-  const L=new THREE.PointLight(col,i===5||i===6?1.2:1.0,i===5||i===6?14:11,1.4);L.position.set(px,3.3,pz);scene.add(L);
+  const L=new THREE.PointLight(col,i===5||i===6?1.2:1.0,i===5||i===6?14:11,1.4);L.position.set(px,3.3,pz);
   lights.push({L,base:L.intensity,ph:R()*10,bulb});
 });
+const LPOOL=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xffffff,0,11,1.4);scene.add(l);return l;});let lpT=0,lpSel=[];
+function lightPool(dt){lpT-=dt;if(lpT<=0){lpT=0.3;const cx0=camera.position.x,cz0=camera.position.z;lpSel=lights.slice().sort((a,b)=>Math.hypot(a.L.position.x-cx0,a.L.position.z-cz0)-Math.hypot(b.L.position.x-cx0,b.L.position.z-cz0)).slice(0,LPOOL.length);}
+  LPOOL.forEach((l,i)=>{const s0=lpSel[i];if(!s0){l.intensity=0;return;}l.position.copy(s0.L.position);l.color.copy(s0.L.color);l.distance=s0.L.distance;l.intensity=s0.L.intensity;});}
 // 生け垣の上の電飾
 const bulbs=[];const BC=[0xff6080,0x60d0ff,0xffd060,0x90ff90,0xc080ff];
-wallCells.forEach(([x,y],i)=>{if(isEdge([x,y])||(x*3+y*5)%3)return;for(const d of [[0,1],[0,-1],[1,0],[-1,0]]){if(!open(x+d[0],y+d[1]))continue;for(let k=-1;k<=1;k++){const b=glow(BC[(x+y+k+2)%5],0.5);b.position.set(cx(x)+d[0]*2.05+(d[1]?k*1.2:0),WH+0.05,cx(y)+d[1]*2.05+(d[0]?k*1.2:0));scene.add(b);bulbs.push({b,ph:R()*10,dead:R()<0.15});}break;}});
+wallCells.forEach(([x,y],i)=>{if(isEdge([x,y])||(x*3+y*5)%3)return;for(const d of [[0,1],[0,-1],[1,0],[-1,0]]){if(!open(x+d[0],y+d[1]))continue;for(let k=-1;k<=1;k++){const bp=[cx(x)+d[0]*2.05+(d[1]?k*1.2:0),WH+0.05,cx(y)+d[1]*2.05+(d[0]?k*1.2:0)];bulbs.push({x:bp[0],y:bp[1],z:bp[2],c:BC[(x+y+k+2)%5],ph:R()*10,dead:R()<0.15});}break;}});
+const hedgeBulbs=bulbCloud(bulbs,0.55,true);scene.add(hedgeBulbs);
 // 中央広場の石だたみの円
 const plaza=new THREE.Mesh(new THREE.RingGeometry(3.5,7.2,48),M({color:0x3a2c34,shininess:5}));plaza.rotation.x=-Math.PI/2;plaza.position.set(cx(11),0.012,cx(13));scene.add(plaza);
 
@@ -346,26 +356,28 @@ const farGlow=(c,sz)=>{const g=glow(c,sz);g.material.fog=false;return g;};
 // 観覧車（北）
 const wheel=new THREE.Group();wheel.position.set(cx(11),24,-34);scene.add(wheel);
 [19,16.5].forEach(r=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.35,6,60),sil);wheel.add(t);});
-const wheelBulbs=[];
+const wheelBulbs=[],spokeB=[];
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const sp=new THREE.Mesh(new THREE.BoxGeometry(0.3,19,0.3),sil);sp.position.set(Math.cos(a)*9.5,Math.sin(a)*9.5,0);sp.rotation.z=a-Math.PI/2;wheel.add(sp);
-  for(let k=1;k<=3;k++){const b=farGlow(0xfff0c0,1.1);b.position.set(Math.cos(a)*k*4.6,Math.sin(a)*k*4.6,0.4);wheel.add(b);}
+  for(let k=1;k<=3;k++)spokeB.push({x:Math.cos(a)*k*4.6,y:Math.sin(a)*k*4.6,z:0.4,c:0xfff0c0});
   const gon=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.6),sil);gon.position.set(Math.cos(a)*19,Math.sin(a)*19-1.4,0);wheel.add(gon);
-  for(let k=0;k<2;k++){const b=farGlow(BC[(i+k)%5],1.8);const aa=a+k*Math.PI/20;b.position.set(Math.cos(aa)*19.4,Math.sin(aa)*19.4,0.5);wheel.add(b);wheelBulbs.push(b);}}
+  for(let k=0;k<2;k++){const aa=a+k*Math.PI/20;wheelBulbs.push({x:Math.cos(aa)*19.4,y:Math.sin(aa)*19.4,z:0.5,c:BC[(i+k)%5]});}}
+const wheelPts=bulbCloud(wheelBulbs,1.8,false);wheel.add(wheelPts);wheel.add(bulbCloud(spokeB,1.1,false));
 {const hub=farGlow(0xffffff,6);wheel.add(hub);const back=farGlow(0x5060ff,70);back.material.opacity=0.18;back.position.z=-3;wheel.add(back);}
 [-1,1].forEach(s=>{const leg=new THREE.Mesh(new THREE.BoxGeometry(0.8,28,0.8),sil);leg.position.set(cx(11)+s*7,12,-34);leg.rotation.z=s*0.26;scene.add(leg);});
 // ジェットコースター（東）
-{const pts=[];for(let i=0;i<=24;i++){const z=-20+i*5.5;pts.push(new THREE.Vector3(W*CS+30+Math.sin(i*0.7)*8,8+Math.abs(Math.sin(i*0.45))*22,z));}
+{const pts=[],cbBig=[];for(let i=0;i<=24;i++){const z=-20+i*5.5;pts.push(new THREE.Vector3(W*CS+30+Math.sin(i*0.7)*8,8+Math.abs(Math.sin(i*0.45))*22,z));}
  const curve=new THREE.CatmullRomCurve3(pts);scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,160,0.5,6,false),sil));
- pts.forEach((p,i)=>{if(i%2)return;const post=new THREE.Mesh(new THREE.BoxGeometry(0.5,p.y,0.5),sil);post.position.set(p.x,p.y/2,p.z);scene.add(post);if(i%4===0){const b=farGlow(0xff4050,2.2);b.position.copy(p);b.position.y+=1;scene.add(b);}});
- for(let i=0;i<60;i++){const b=farGlow(i%2?0xffe060:0x60e0ff,1.0);b.position.copy(curve.getPointAt(i/60));b.position.y+=0.7;scene.add(b);}
+ pts.forEach((p,i)=>{if(i%2)return;const post=new THREE.Mesh(new THREE.BoxGeometry(0.5,p.y,0.5),sil);post.position.set(p.x,p.y/2,p.z);scene.add(post);if(i%4===0)cbBig.push({x:p.x,y:p.y+1,z:p.z,c:0xff4050});});
+ const cbS=[];for(let i=0;i<60;i++){const q=curve.getPointAt(i/60);cbS.push({x:q.x,y:q.y+0.7,z:q.z,c:i%2?0xffe060:0x60e0ff});}scene.add(bulbCloud(cbS,1.0,false));scene.add(bulbCloud(cbBig,2.2,false));
  window.__coaster={curve,cars:[0,1,2,3].map(k=>{const c=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(1.6,1,2.4),new THREE.MeshBasicMaterial({color:0xc02838,fog:false}));c.add(bx);const l=farGlow(0xffffaa,2);l.position.y=0.8;c.add(l);scene.add(c);return c;})};}
 // サーカステント（西）
 {const tm=new THREE.MeshBasicMaterial({map:stripeTex,color:0x9a7a8a,fog:false});const tent=new THREE.Group();tent.position.set(-34,0,H*CS/2);
  const wallT=new THREE.Mesh(new THREE.CylinderGeometry(16,16,10,24,1,true),tm);wallT.position.y=5;tent.add(wallT);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(17,12,24,1,true),tm);roof.position.y=16;tent.add(roof);
  const flag=farGlow(0xffd060,3);flag.position.y=23;tent.add(flag);
- for(let i=0;i<32;i++){const a=i/32*Math.PI*2;const b=farGlow(BC[i%5],1.6);b.position.set(Math.cos(a)*16.4,10.2,Math.sin(a)*16.4);tent.add(b);}
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2;for(let k=1;k<=4;k++){const r=17*(1-k/5),b=farGlow(0xffe0a0,1.0);b.position.set(Math.cos(a)*r,10+k*2.4,Math.sin(a)*r);tent.add(b);}}
+ const tb1=[],tb2=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;tb1.push({x:Math.cos(a)*16.4,y:10.2,z:Math.sin(a)*16.4,c:BC[i%5]});}
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;for(let k=1;k<=4;k++){const r=17*(1-k/5);tb2.push({x:Math.cos(a)*r,y:10+k*2.4,z:Math.sin(a)*r,c:0xffe0a0});}}
+ tent.add(bulbCloud(tb1,1.6,false));tent.add(bulbCloud(tb2,1.0,false));
  scene.add(tent);}
 // サーチライト（夜空を照らす光の帯）
 const beams=[[-20,-30],[W*CS+40,H*CS+20],[W*CS/2,H*CS+40]].map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);
@@ -451,9 +463,9 @@ const caseM=new THREE.Mesh(new THREE.BoxGeometry(2.0,3.4,0.8),M({color:0x2a3a34,
 const faceTex=tex(256,256,(g,w,h)=>{g.fillStyle='#e6dcc0';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#2a1a0a';g.lineWidth=8;g.stroke();g.lineWidth=2;g.beginPath();g.arc(128,128,100,0,7);g.stroke();
   g.fillStyle='#2a1a0a';g.font='bold 30px serif';g.textAlign='center';g.textBaseline='middle';for(let i=1;i<=12;i++){const a=i/12*Math.PI*2;g.fillText(i,128+Math.sin(a)*82,128-Math.cos(a)*82);}
   for(let i=0;i<60;i++){const a=i/60*Math.PI*2;g.fillRect(128+Math.sin(a)*108-1,128-Math.cos(a)*108-1,3,3);} });
-const face=new THREE.Mesh(new THREE.CircleGeometry(0.72,32),M({map:faceTex,emissive:0x221a10,shininess:40}));face.position.set(0,11,0.03);face.scale.set(2.3,2.3,1);clockG.add(face);
+const face=new THREE.Mesh(new THREE.CircleGeometry(0.72,32),new THREE.MeshBasicMaterial({map:faceTex,color:0xd8ccb0}));face.position.set(0,11,0.03);face.scale.set(2.3,2.3,1);clockG.add(face);
 const rim=new THREE.Mesh(new THREE.TorusGeometry(0.74,0.05,8,32),brass);rim.position.copy(face.position);rim.scale.set(2.3,2.3,2.3);clockG.add(rim);
-const faceL=new THREE.PointLight(0xffe0a0,0.8,9,1.5);faceL.position.set(0,11,2.5);clockG.add(faceL);
+const faceGlow=glow(0xffe0a0,6);faceGlow.material.opacity=0.35;faceGlow.position.set(0,11,0.5);clockG.add(faceGlow);
 const handM=M({color:0x111111});
 const hourHand=new THREE.Group();hourHand.position.set(0,11,0.08);hourHand.scale.set(2.3,2.3,1);clockG.add(hourHand);
 const hh=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.38,0.02),handM);hh.position.y=0.17;hourHand.add(hh);
@@ -552,7 +564,8 @@ function makeDoll(){
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.4,8),brass);sh.rotation.x=Math.PI/2;sh.position.z=-0.15;key.add(sh);
   const kh=new THREE.Group();kh.position.z=-0.38;key.add(kh);
   [-1,1].forEach(s=>{const l=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.05,6,14),brass);l.position.x=s*0.22;kh.add(l);});
-  const eyeLight=new THREE.PointLight(0xff2a2a,0.6,4,2);eyeLight.position.set(0,2.85,0.8);g.add(eyeLight);
+  const eyeLight=glow(0xff2a2a,1.6);eyeLight.position.set(0,2.85,0.6);g.add(eyeLight);
+  Object.defineProperty(eyeLight,'intensity',{get(){return this.material.opacity*1.6},set(v){this.material.opacity=Math.max(0,Math.min(1,v/1.6))}});eyeLight.intensity=0.6;
   return {g,body,head,arms,key:kh,eyes,eyeLight};
 }
 const D=makeDoll();scene.add(D.g);
@@ -610,6 +623,7 @@ function bfs(sx,sy,tx,ty){
   if(prev[t]===-1)return[];const path=[];let i=t;while(i!==s){path.push([i%W,(i/W)|0]);i=prev[i];}return path.reverse();
 }
 let toastTimer=0;
+const _dom={};function setHtml(id,v){if(_dom[id]!==v){_dom[id]=v;$(id).innerHTML=v;}}function setText(id,v){if(_dom['t'+id]!==v){_dom['t'+id]=v;$(id).textContent=v;}}function setOp(id,v){if(_dom['o'+id]!==v){_dom['o'+id]=v;$(id).style.opacity=v;}}
 const SHARE_RE=/ガチャ|ワニたたき|ゴーカート|観覧車|カップ|見つかった|歯車|時計塔|正門|停電|電気|パーン|風船|ミニ人形|びっくり箱|迷子|おばけ屋敷|ゼンマイを巻く|からくり錠|人形が来る|ドカン|つかまった|ページ|メモ|人形をはね|参加|退出/;
 function toast(t,dur=4){const el=$('toast');el.textContent=t;el.style.opacity=1;toastTimer=dur;if(NET.mode==='host'&&NET.remotes.size&&SHARE_RE.test(t))netSend('*',{t:'msg',x:String(t).slice(0,120),d:Math.min(8,dur)});}
 function objective(){
@@ -854,7 +868,7 @@ function playerUpdate(dt){
   let run=wantRun&&(!P.tired||P.speedT>0);
   if(run&&P.speedT>0){}else if(run){P.stam-=26*dt;if(P.stam<=0){P.stam=0;P.tired=true;toast('息が切れた……',1.5);}}
   else{P.stam=Math.min(100,P.stam+(P.moving?12:20)*dt);if(P.tired&&P.stam>35)P.tired=false;}
-  $('stam').style.opacity=P.stam<99?1:0;$('stam').firstChild.style.width=P.stam+'%';$('stam').firstChild.style.background=P.tired?'#b3182a':'';
+  setOp('stam',P.stam<99?1:0);{const w=Math.round(P.stam)+'%';if(_dom.sw!==w){_dom.sw=w;$('stam').firstChild.style.width=w;}const bg=P.tired?'#b3182a':'';if(_dom.sb!==bg){_dom.sb=bg;$('stam').firstChild.style.background=bg;}}
   if(P.moving){
     const l=Math.hypot(f,s),sp=(run?(P.speedT>0?7.6:6.0):(P.speedT>0?4.6:3.5))*dt;
     const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
@@ -898,13 +912,13 @@ function frame(now){
   // world anim
   const t=now/1000;
   lights.forEach(l=>{l.L.intensity=power*l.base*(0.82+0.12*Math.sin(t*7+l.ph)+0.06*Math.sin(t*23+l.ph*3));});
-  animFx(dt);
-  bulbs.forEach(b=>{b.b.material.opacity=power*(b.dead?(Math.sin(t*13+b.ph)>0.6?0.9:0.05):0.65+0.35*Math.sin(t*2+b.ph));});lights.forEach(l=>{if(l.bulb)l.bulb.material.opacity=power;});amb.intensity=0.25+0.35*power;
+  animFx(dt);lightPool(dt);
+  {const ca=hedgeBulbs.geometry.attributes.color,bs=hedgeBulbs.userData.base;bulbs.forEach((b,i)=>{const k=power*(b.dead?(Math.sin(t*13+b.ph)>0.6?0.9:0.05):0.65+0.35*Math.sin(t*2+b.ph));ca.array[i*3]=bs[i*3]*k;ca.array[i*3+1]=bs[i*3+1]*k;ca.array[i*3+2]=bs[i*3+2]*k;});ca.needsUpdate=true;}lights.forEach(l=>{if(l.bulb)l.bulb.material.opacity=power;});amb.intensity=0.25+0.35*power;
   wheel.rotation.z=t*0.04;
   carousel.rotation.y=t*0.35;carousel.userData.horses.forEach((h,i)=>h.position.y=1.2+Math.sin(t*2.2+i*1.3)*0.25);
   cup.rotation.y=t*0.25;
   beams.forEach(b=>{b.g.rotation.z=Math.sin(t*0.25+b.ph)*0.45;b.g.rotation.x=Math.cos(t*0.19+b.ph)*0.3;b.m.material.color.setHex(solved?0xff4040:b.m.material.color.getHex());});
-  if(window.__coaster){const C=window.__coaster;C.cars.forEach((c,k)=>{const u=((t*0.06)-k*0.012+1)%1;c.position.copy(C.curve.getPointAt(u));c.position.y+=0.8;});}wheelBulbs.forEach((b,i)=>b.material.opacity=((i+Math.floor(t*2))%4===0)?1:0.45);
+  if(window.__coaster){const C=window.__coaster;C.cars.forEach((c,k)=>{const u=((t*0.06)-k*0.012+1)%1;c.position.copy(C.curve.getPointAt(u));c.position.y+=0.8;});}{const ca=wheelPts.geometry.attributes.color,bs=wheelPts.userData.base,st=Math.floor(t*2);for(let i=0;i<wheelBulbs.length;i++){const k=((i+st)%4===0)?1:0.45;ca.array[i*3]=bs[i*3]*k;ca.array[i*3+1]=bs[i*3+1]*k;ca.array[i*3+2]=bs[i*3+2]*k;}ca.needsUpdate=true;}
   items.forEach(it=>{if(it.taken)return;it.g.position.y=1.0+Math.sin(t*2+it.ph)*0.1;it.mesh.rotation.y=t*1.2;});
   if(mech){pend.rotation.z=Math.sin(t*Math.PI)*0.25;sockGears.forEach((g,i)=>g.rotation.z=t*(i%2?-1:1));minHand.rotation.z=solved?0:-t*0.3;}
   hourHand.rotation.z+=(handAngle-hourHand.rotation.z)*0.15;
@@ -914,14 +928,18 @@ function frame(now){
   if(running){
     const d=Math.hypot(doll.x-P.x,doll.z-P.z);
     const lvl=(doll.state==='chase'||doll.state==='frenzy')?Math.max(0.25,1-d/18):(['sleep','dead','off'].includes(doll.state)?0:Math.max(0,1-d/10)*0.4);
-    $('danger').style.opacity=(ended&&catchT>=0)?1:lvl*0.85;
+    setOp('danger',(ended&&catchT>=0)?1:Math.round(lvl*0.85*50)/50);
     if(droneG)droneG.gain.setTargetAtTime(active&&!ended?((doll.state==='chase'||doll.state==='frenzy')?0.09:lvl*0.05):0,AC.currentTime,0.4);
   }
   // prompt
-  if(active&&!ended&&!PZ.on&&!(P.down>0)){const tg=P.hidden?{h:1}:findTarget();$('prompt').innerHTML=P.hidden?'<b>E</b>屋台から出る':(tg?`<b>E</b>${label(tg)}${NET.mode==='guest'&&!GUEST_OK.includes(tg.kind)?'（ホスト専用）':''}`:'');}else $('prompt').innerHTML='';
+  if(active&&!ended&&!PZ.on&&!(P.down>0)){const tg=P.hidden?{h:1}:findTarget();setHtml('prompt',P.hidden?'<b>E</b>屋台から出る':(tg?`<b>E</b>${label(tg)}${NET.mode==='guest'&&!GUEST_OK.includes(tg.kind)?'（ホスト専用）':''}`:''));}else setHtml('prompt','');
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}
+  perfAdapt(dt);
   renderer.render(scene,camera);
 }
+let pfT=0,pfN=0;function perfAdapt(dt){pfT+=dt;pfN++;if(pfT<2)return;const fps=pfN/pfT;pfT=0;pfN=0;
+  let np=prNow;if(fps<40)np=Math.max(0.6,prNow-0.15);else if(fps>56&&prNow<PR_MAX)np=Math.min(PR_MAX,prNow+0.1);
+  if(Math.abs(np-prNow)>0.01){prNow=np;renderer.setPixelRatio(prNow);renderer.setSize(innerWidth,innerHeight);}}
 requestAnimationFrame(frame);
 
 
@@ -1065,7 +1083,7 @@ function drawMap(){
   const x=P.x/CS*S,y=P.z/CS*S;c.save();c.translate(x,y);c.rotate(-P.yaw);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,4);c.lineTo(-4,4);c.closePath();c.fill();c.restore();
 }
 
-function buffHud(){const b=[];if(P.speedT>0)b.push(`スピードくつ ${Math.ceil(P.speedT)}秒`);if(P.cloakT>0)b.push(`とうめいマント ${Math.ceil(P.cloakT)}秒`);$('buff').textContent=b.join('　');renderer.domElement.style.filter=P.cloakT>0?'hue-rotate(160deg) saturate(.6)':(renderer.domElement.style.filter.includes('sepia')?renderer.domElement.style.filter:'');}
+let lastFilter='';function buffHud(){const b=[];if(P.speedT>0)b.push(`スピードくつ ${Math.ceil(P.speedT)}秒`);if(P.cloakT>0)b.push(`とうめいマント ${Math.ceil(P.cloakT)}秒`);setText('buff',b.join('　'));const nf=P.cloakT>0?'hue-rotate(160deg) saturate(.6)':(renderer.domElement.style.filter.includes('sepia')?renderer.domElement.style.filter:'');;if(nf!==lastFilter){lastFilter=nf;renderer.domElement.style.filter=nf;}}
 /* ---------- ガチャ ---------- */
 const PRIZES=[['クラッカー２個',30],['ゼンマイ',25],['スピードくつ',20],['とうめいマント',15],['はずれ（ねじ１本）',10]];
 function spinGacha(Rq){
