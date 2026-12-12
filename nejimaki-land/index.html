@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-5646rkgIU/phjpH+AWEhesz0j9xOIOUk2DjGtQv8t44=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hQddzdzTJhwU2d9pnGn+8EC2Nq2CnLrZquKOCPwRUxg=' 'sha256-UHO7F6eAqSxEK9ZZpyqTuMDcy6gA84svmgU2TCOcOO4=' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -44,7 +44,8 @@ canvas{display:block;width:100vw;height:100vh;transition:filter .2s}
 #stam{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:180px;height:5px;background:rgba(255,255,255,.12);opacity:0;transition:opacity .4s}
 #stam i{display:block;height:100%;background:var(--ink);width:100%}
 #cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,240,210,.6)}
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,2,4,.88);z-index:5;text-align:center}
+.ov{position:fixed;inset:0;display:none;padding:20px;background:rgba(3,2,4,.88);z-index:5;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov>*{margin:auto}
 .ov.on{display:flex}
 .box{max-width:620px}
 h1{font-size:clamp(44px,9vw,84px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:.08em;color:var(--ink);text-shadow:0 0 30px rgba(201,162,74,.35)}
@@ -100,6 +101,8 @@ button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid var(
 #downOv{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(60,0,10,.55);z-index:3;text-align:center;pointer-events:none}
 #downOv.on{display:flex}
 #netMenu{margin:0 0 16px;font-size:15px}#netMenu li{margin:4px 0}#netMenu button{font-size:14px;padding:4px 12px;min-height:36px;margin-left:8px}
+@media(max-height:820px){#start h1{font-size:clamp(36px,7vh,60px);margin-bottom:2px}#start .sub{margin-bottom:10px}#start .story{margin-bottom:10px;font-size:15px;line-height:1.5}
+ #start .keys{gap:1px 14px;font-size:13px;margin-bottom:12px;line-height:1.45}#start .small{margin-top:8px}#online{margin-top:10px;padding:8px 10px}.orow{margin:4px 0}}
 @media(max-width:600px){#obj,#inv{font-size:13px}#prompt{font-size:15px}}
 </style>
 </head>
@@ -1432,24 +1435,33 @@ function mkTransport(code,isHost,h){
       if(!isHost&&m.from!=='host')return;h.data(m.from,m.d)};
     setTimeout(()=>{h.open();if(!isHost)h.connected('host')},60);return tr}
   if(typeof Peer==='undefined'){setTimeout(()=>h.error('通信ライブラリを読み込めませんでした'),0);return{send(){},close(){}}}
-  const peer=isHost?new Peer('njml-'+code,{debug:0}):new Peer({debug:0});
+  const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},
+    {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'};
+  const peer=isHost?new Peer('njml-'+code,{debug:0,config:ICE}):new Peer({debug:0,config:ICE});
+  let opened=false,linked=false;
+  setTimeout(()=>{if(!opened&&NET.tr===tr)h.error('オンライン用のサーバーにつながりません。学校や会社のネットワークでは、オンライン通信が止められていることがあります。家のWi-Fiやスマホのテザリングで試してみてね');},12000);
   const tr={peer,send(to,d){const list=to==='*'?[...NET.conns.values()]:[NET.conns.get(to)];for(const c of list)if(c&&c.conn&&c.conn.open){try{c.conn.send(d)}catch(e){}}},
     close(){try{peer.destroy()}catch(e){}},drop(id){const c=NET.conns.get(id);NET.conns.delete(id);if(c&&c.conn)setTimeout(()=>{try{c.conn.close()}catch(e){}},300)}};
   const wire=(id,conn)=>{conn.on('data',d=>h.data(id,d));conn.on('close',()=>h.closed(id));conn.on('error',()=>h.closed(id))};
-  peer.on('open',()=>{h.open();if(!isHost){const conn=peer.connect('njml-'+code,{serialization:'json',reliable:true});NET.conns.set('host',{id:'host',conn});conn.on('open',()=>h.connected('host'));wire('host',conn)}});
+  peer.on('open',()=>{opened=true;h.open();if(!isHost){h.status&&h.status('ホストをさがしています…');const conn=peer.connect('njml-'+code,{serialization:'json',reliable:true});NET.conns.set('host',{id:'host',conn});conn.on('open',()=>{linked=true;h.connected('host')});wire('host',conn);
+    setTimeout(()=>{if(!linked&&NET.tr===tr)h.error('ホストにつながりません。①ルームコードがあっているか ②ホストがルームを開いたままか ③ネットワークで通信が止められていないか を確かめてね');},15000);}});
   if(isHost)peer.on('connection',conn=>{const id=conn.peer;
     if(NET.locked||NET.banned.has(id)||NET.conns.size>=MAX_GUESTS||conn.serialization!=='json'){conn.on('open',()=>{try{conn.send({t:NET.banned.has(id)||NET.locked?'locked':'full'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300)});return}
     NET.conns.set(id,{id,conn});wire(id,conn);
     setTimeout(()=>{if(NET.conns.has(id)&&!NET.remotes.has(id)){NET.conns.delete(id);try{conn.close()}catch(e){}}},10000)});
   if(!isHost)peer.on('connection',conn=>{try{conn.close()}catch(e){}});
-  peer.on('error',e=>{const t=e&&e.type;h.error(t==='peer-unavailable'?'そのルームコードのホストが見つかりません':t==='unavailable-id'?'コードが重なりました。もう一度お試しください':t==='network'||t==='server-error'||t==='socket-error'?'インターネットに接続できません':'通信エラーが起きました')});
+  peer.on('error',e=>{const t=e&&e.type;h.error(t==='peer-unavailable'?'そのルームコードのルームが見つかりません。コードを確かめるか、ホストにルームを作り直してもらってね':t==='unavailable-id'?'コードが重なりました。もう一度「ルームを作る」を押してね':t==='browser-incompatible'?'このブラウザはオンライン通信に対応していません':t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?'オンライン用のサーバーにつながりません。インターネット接続や、学校・会社のネットワーク制限を確かめてね':'通信エラーが起きました（'+cleanStr(String(t||''),20)+'）')});
   peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}});
   return tr;
 }
 function netSend(to,d){if(NET.tr)NET.tr.send(to,d);}
 
 // ---- ロビー ----
+const GH_URL='https://mtvmtvmtv2021-qaz.github.io/nejimaki-land/';
 function lobby(t){$('nStat').textContent=t;}
+function lobbyGH(){const st=$('nStat');st.textContent='オンラインは、Claude の画面の中では通信が止められていて使えません。下のボタンで公開版を開いてね。';
+  const a=document.createElement('a');a.href=GH_URL;a.target='_blank';a.rel='noopener noreferrer';a.textContent='公開版（GitHub）を開く';a.className='obtn';a.style.cssText='display:inline-block;margin-top:8px;text-decoration:none;padding:10px 16px';
+  st.appendChild(document.createElement('br'));st.appendChild(a);const u=document.createElement('div');u.textContent=GH_URL;u.style.cssText='font-size:13px;opacity:.7;margin-top:4px;overflow-wrap:anywhere';st.appendChild(u);}
 function lobbyList(){const ul=$('nList');ul.textContent='';if(NET.mode!=='host')return;const me=document.createElement('li');me.textContent='★ '+(NET.name||'ホスト')+'（ホスト）';ul.appendChild(me);
   for(const R of NET.remotes.values()){const li=document.createElement('li');li.textContent='・'+R.name;ul.appendChild(li);}}
 function readName(){NET.name=cleanStr($('nName').value,10);try{localStorage.setItem('nj_name',NET.name)}catch(e){}}
@@ -1457,19 +1469,19 @@ $('nName').value=NET.name;
 document.querySelectorAll('.qb').forEach(b=>{b.classList.toggle('on',b.dataset.q===QUALITY);b.addEventListener('click',()=>{if(b.dataset.q===QUALITY)return;try{localStorage.setItem('nj_q',b.dataset.q)}catch(e){}location.reload();});});
 $('qNote').textContent=(LOW?'いまは「軽い」画質で動いています':'いまは「きれい」画質で動いています')+(QUALITY==='auto'?'（この端末に合わせて自動で選びました）':'');
 $('nHost').addEventListener('click',()=>{if(NET.mode)return;readName();
-  if(!netAvailable()&&!window.NJ_LOCAL){lobby('オンラインは GitHub Pages 版（インターネット接続あり）で遊べます');return;}
-  NET.mode='host';NET.code=(window.NJ_LOCAL?'LOCAL':'')+netCode();lobby('ルームを準備中…');
+  if(!netAvailable()&&!window.NJ_LOCAL){lobbyGH();return;}
+  NET.mode='host';NET.code=(window.NJ_LOCAL?'LOCAL':'')+netCode();lobby('オンライン用のサーバーに接続しています…');
   NET.tr=mkTransport(NET.code,true,{open(){lobby('ルームコード「'+NET.code+'」を友だちに伝えてね。そろったら下の難易度をえらんでスタート！（最大4人）');lobbyList();},connected(){},
-    data:(f,d)=>hostRecv(f,d),closed:f=>hostDrop(f),error(m){lobby(m);netStop();}});
+    data:(f,d)=>hostRecv(f,d),closed:f=>hostDrop(f),error(m){netStop();lobby(m);}});
   $('nHost').disabled=true;$('nJoin').disabled=true;});
 $('nJoin').addEventListener('click',()=>{if(NET.mode)return;readName();
   const raw=String($('nCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const code=window.NJ_LOCAL&&raw.startsWith('LOCAL')?raw:raw;
   const body=code.startsWith('LOCAL')?code.slice(5):code;
   if(body.length!==8||[...body].some(ch=>!NCH.includes(ch))){lobby('ルームコードは8文字です（英大文字と数字）');return;}
-  if(!netAvailable()&&!(window.NJ_LOCAL&&code.startsWith('LOCAL'))){lobby('オンラインは GitHub Pages 版（インターネット接続あり）で遊べます');return;}
-  NET.mode='guest';NET.code=code;lobby('接続中…');initAudio();document.querySelector('.diff').style.display='none';
+  if(!netAvailable()&&!(window.NJ_LOCAL&&code.startsWith('LOCAL'))){lobbyGH();return;}
+  NET.mode='guest';NET.code=code;lobby('オンライン用のサーバーに接続しています…');initAudio();document.querySelector('.diff').style.display='none';
   NET.tr=mkTransport(code,false,{open(){},connected(){netSend('host',{t:'hello',v:NET_VER,name:NET.name});lobby('ホストの開始を待っています…');},
-    data:(f,d)=>guestRecv(d),closed(){guestLost('ホストとの接続が切れました');},error(m){lobby(m);guestLost(m);}});
+    data:(f,d)=>guestRecv(d),status:t=>lobby(t),closed(){guestLost('ホストとの接続が切れました');},error(m){lobby(m);guestLost(m);if(!running){netStop();lobby(m);}}});
   $('nHost').disabled=true;$('nJoin').disabled=true;});
 function netStop(){if(NET.mode==='host'&&NET.tr){netSend('*',{t:'bye'});}const tr=NET.tr;setTimeout(()=>{try{tr&&tr.close()}catch(e){}},200);
   for(const R of NET.remotes.values())dropAvatar(R);for(const o of NET.others.values())dropAvatar(o);
@@ -1620,7 +1632,7 @@ function guestRecv(d){
   if(d.t==='end'){if(ended)return;if(d.w===1)win();else{ended=true;$('overT').textContent='ゲームオーバー';$('overS').textContent='仲間がつかまってしまった……';$('over').classList.add('on');}return;}
   if(['kick','locked','full','ver','bye'].includes(d.t)){const m={kick:'ホストにルームから外されました',locked:'このルームは参加の受付を締め切っています',full:'ルームが満員です（最大4人）',ver:'ゲームのバージョンがちがいます。ページを再読み込みしてね',bye:'ホストがルームを閉じました'}[d.t];guestLost(m);}
 }
-function guestLost(m){if(NET.mode!=='guest')return;lobby(m);const was=running&&!ended;netStop();if(was){ended=true;$('overT').textContent='オンライン終了';$('overS').textContent=m;$('over').classList.add('on');}}
+function guestLost(m){if(NET.mode!=='guest')return;const was=running&&!ended;netStop();lobby(m);document.querySelector('.diff').style.display='';if(was){ended=true;$('overT').textContent='オンライン終了';$('overS').textContent=m;$('over').classList.add('on');}}
 function guestWelcome(d){
   const L=d.lay;if(!isObj(L))return;
   const okArr=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>Array.isArray(v)&&v.length===2&&v.every(q=>typeof q==='number'&&isFinite(q)));
