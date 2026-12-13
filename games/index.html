@@ -192,6 +192,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 {
 const B='https://mtvmtvmtv2021-qaz.github.io/', G='https://github.com/mtvmtvmtv2021-qaz/';
 const games=[
+ {id:'garage',t:'ガレージ・グランプリ',url:B+'garage-grand-prix/',src:G+'garage-grand-prix',g:['3D','レース','オンライン'],isNew:true,
+  d:'21種類のパーツで自分だけのマシンを組み立てて走る3Dレース。海沿い、雪山、市街地など8コース。最大6人のオンライン対戦と、Chromebook向けの軽量モードつき。キーボードで遊ぶゲーム。'},
  {id:'micro',t:'ミクロ・アドベンチャー',url:B+'micro-adventure/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','アクション'],isNew:true,
   d:'身長3cmになって、虫の王国になった家を探検する3Dアクション。武器をクラフトし、乗り物に乗って、2階や庭まで冒険しよう。'},
  {id:'neji',t:'ねじまきランド',url:B+'nejimaki-land/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','ホラー'],
@@ -215,7 +217,7 @@ document.querySelectorAll('#imgs img').forEach(i=>IMG[i.dataset.id]=i.getAttribu
 const img=id=>IMG[id]||('img/'+id+'.jpg');
 document.getElementById('count').textContent=games.length+'作品';
 document.getElementById('row').innerHTML=games.map(x=>`<button type="button" class="sb" data-play="${esc(x.id)}" title="${esc(x.t)}" aria-label="${esc(x.t)}をあそぶ"><img src="${img(x.id)}" alt=""></button>`).join('');
-const genres=['すべて','3D','2D','アクション','シューティング','ホラー','RPG','ミステリー','タイピング'];
+const genres=['すべて','3D','2D','アクション','シューティング','レース','ホラー','RPG','ミステリー','タイピング'];
 let cur='すべて';
 try{const s=localStorage.getItem('genre');if(genres.includes(s))cur=s}catch(e){}
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
