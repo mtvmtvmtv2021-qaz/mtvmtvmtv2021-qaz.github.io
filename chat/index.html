@@ -61,10 +61,7 @@ header .who{display:block}
 #stage{background:var(--stage);color:#fff;padding:10px;flex:none}
 #tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));max-height:44dvh;overflow:auto}
 .tile{position:relative;background:#22384c;border-radius:14px;height:132px;overflow:hidden;display:grid;place-items:center;border:3px solid transparent}
-#tiles.video .tile{height:clamp(140px,26dvh,240px)}
 .tile.talk{border-color:var(--key)}
-.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.tile.cam video{opacity:1}.tile.me.front video{transform:scaleX(-1)}
 .tile .av{width:56px;height:56px;font-size:1.5rem}
 .tile p{position:absolute;left:6px;right:6px;bottom:6px;margin:0;font-size:.8125rem;line-height:1.35}
 .tile p span{background:#0b1722d9;border-radius:8px;padding:2px 8px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
@@ -119,8 +116,9 @@ li button{font-size:.8125rem}
   <a class="btn primary wide" id="gatego" href="../games/">ブラウザゲーム コレクションを開く</a></div>
   <section class="card about"><h2>合言葉ルームとは</h2>
     <p>会員登録もアプリのインストールもいらない、友だち用のチャットルームです。パソコンとスマホのブラウザで使えます。</p>
-    <dl><dt>文字のチャット</dt><dd>ルームのみんなと話せます。あとから入った人にも最近の会話が届きます。</dd>
-    <dt>通話</dt><dd>声だけでも、カメラつきでも話せます。4人くらいまでがおすすめです。</dd>
+    <dl><dt>人数</dt><dd>1つのルームに入れるのは4人までです。</dd>
+    <dt>文字のチャット</dt><dd>ルームのみんなと話せます。あとから入った人にも最近の会話が届きます。</dd>
+    <dt>通話</dt><dd>声で話せます。カメラは使いません。</dd>
     <dt>個別トーク</dt><dd>上に並ぶ名前を押すと、2人だけの文字と通話に切りかわります。ほかの人には見えません。</dd>
     <dt>友だちを呼ぶ</dt><dd>QRコード、招待リンク、12文字の合言葉のどれかで呼べます。</dd>
     <dt>ルームの保存</dt><dd>一度入ったルームは、次から1回押すだけで入れます。</dd>
@@ -151,8 +149,9 @@ li button{font-size:.8125rem}
     <p class="note" style="margin:8px 0 0">この端末にだけ保存されています。ルーム名は自分にだけ見えます。</p></section>
   <section class="card about"><h2>合言葉ルームとは</h2>
     <p>会員登録もアプリのインストールもいらない、友だち用のチャットルームです。パソコンとスマホのブラウザで使えます。</p>
-    <dl><dt>文字のチャット</dt><dd>ルームのみんなと話せます。あとから入った人にも最近の会話が届きます。</dd>
-    <dt>通話</dt><dd>声だけでも、カメラつきでも話せます。4人くらいまでがおすすめです。</dd>
+    <dl><dt>人数</dt><dd>1つのルームに入れるのは4人までです。</dd>
+    <dt>文字のチャット</dt><dd>ルームのみんなと話せます。あとから入った人にも最近の会話が届きます。</dd>
+    <dt>通話</dt><dd>声で話せます。カメラは使いません。</dd>
     <dt>個別トーク</dt><dd>上に並ぶ名前を押すと、2人だけの文字と通話に切りかわります。ほかの人には見えません。</dd>
     <dt>友だちを呼ぶ</dt><dd>QRコード、招待リンク、12文字の合言葉のどれかで呼べます。</dd>
     <dt>ルームの保存</dt><dd>一度入ったルームは、次から1回押すだけで入れます。</dd>
@@ -175,8 +174,6 @@ li button{font-size:.8125rem}
   <div id="callbar" hidden><span id="calltext"></span><button id="calljoin">参加する</button></div>
   <section id="stage" hidden aria-label="通話"><p id="scope"></p><div id="tiles"></div>
     <div class="ctl"><button id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
-    <button id="cam"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3v8l-6-3"/></svg><span></span></button>
-    <button id="flip" hidden>前後を切りかえ</button>
     <button id="hang" class="red">通話を終わる</button></div></section>
   <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="会話"></div>
   <div id="typing"></div>
@@ -185,7 +182,7 @@ li button{font-size:.8125rem}
 
 <dialog id="dInvite"><h2>友だちを呼ぶ</h2><p>スマホのカメラでQRコードを読み取ると、このルームに入れます。</p><div id="qr" role="img" aria-label="このルームに入るQRコード"></div><p>はなれた友だちには、リンクか合言葉を送ってください。</p><div class="plate" id="mycode"></div>
   <button class="primary wide" id="share">招待リンクを送る</button><button class="wide" id="copy">リンクをコピー</button>
-  <p class="note" style="margin:14px 0 0">QRコード、リンク、合言葉のどれかを知っている人は、だれでも入れます。あとから入った人にも、最近の会話が届きます。</p>
+  <p class="note" style="margin:14px 0 0">QRコード、リンク、合言葉のどれかを知っている人は、4人まで入れます。あとから入った人にも、最近の会話が届きます。</p>
   <button class="wide" data-close>閉じる</button></dialog>
 <dialog id="dPeople"><h2>いまいる人</h2><ul id="plist"></ul>
   <button class="wide" id="leave">ルームを出る</button><button class="wide" id="wipe">会話と保存したルームを消して出る</button><button class="wide" data-close>閉じる</button></dialog>
@@ -2536,7 +2533,7 @@ var qrcode = function() {
 const $=id=>document.getElementById(id);
 const BROKERS=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const ICE=window.__ICE||[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
-const ALPHA='abcdefghjkmnpqrstuvwxyz23456789',KEEP=200;
+const MAX=4,ALPHA='abcdefghjkmnpqrstuvwxyz23456789',KEEP=200;
 const store={get(k,d){try{const v=localStorage.getItem('aikotoba:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('aikotoba:'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('aikotoba:'+k)}catch{}}};
 const rid=n=>{let s='';while(s.length<n)for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<248&&s.length<n)s+=ALPHA[b%31];return s};
 /* 名札：鍵から作る番号なので、ほかの人の番号を名のって個別トークを読むことはできない */
@@ -2553,8 +2550,8 @@ function pairKey(pub){if(!pairKeys.has(pub))pairKeys.set(pub,(async()=>{
   const z=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:pk},myPriv,256)),t=te.encode(S.topic),a=new Uint8Array(z.length+t.length);a.set(z);a.set(t,z.length);
   return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',a),'AES-GCM',false,['encrypt','decrypt'])})());return pairKeys.get(pub)}
 const sid=rid(12);
-const S={code:'',name:'',key:null,topic:'',clients:[],people:new Map(),msgs:new Map(),seen:new Set(),pending:new Map(),hidden:new Set(store.get('hidden',[])),joined:0,bye:null,unread:0,view:'',dm:{},roomNew:0};
-const C={on:false,with:'',id:null,audio:null,video:null,muted:false,cam:false,facing:'user',peers:new Map(),busy:false};
+const S={code:'',name:'',key:null,topic:'',clients:[],people:new Map(),msgs:new Map(),seen:new Set(),pending:new Map(),hidden:new Set(store.get('hidden',[])),joined:0,bye:null,unread:0,view:'',dm:{},in:false,since:0,knocks:new Map(),roomNew:0};
+const C={on:false,with:'',id:null,audio:null,muted:false,peers:new Map(),busy:false};
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
 const pretty=c=>c.match(/.{1,4}/g).join('-');
@@ -2597,6 +2594,7 @@ readHash();
 $('gate').hidden=pass;$('lobby').hidden=!pass;
 if(!pass&&invited){$('gatego').href=HUB+'#r='+invited;$('gatetext').textContent='ルームに招待されています。下のボタンでコレクションを開くと、ルームに入れます。'}
 renderRooms();
+try{if(sessionStorage.getItem('aikotoba:full')){sessionStorage.removeItem('aikotoba:full');$('err').textContent='このルームは満員です。入れるのは4人までなので、だれかが出てからもう一度入ってください。'}}catch{}
 addEventListener('hashchange',()=>{if(!S.code)readHash();else location.reload()});
 $('other').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);readHash();renderRooms()};
 $('create').onclick=()=>enter(rid(12),true);
@@ -2617,7 +2615,7 @@ async function enter(code,isNew){
   history.replaceState(null,'','#r='+code);
   for(const m of store.get('log:'+code,[]))addMsg(m,true);
   const saved=store.get('dm:'+code,{});for(const u in saved){const t=saved[u];if(t&&t.pub&&Array.isArray(t.msgs)&&await uidOf(t.pub)===u)S.dm[u]={name:str(t.name,20)||'名なし',pub:t.pub,msgs:t.msgs,unread:0}}
-  drawQR();$('lobby').hidden=true;$('room').hidden=false;$('mycode').textContent=pretty(code);saveRoom(code,{last:Date.now()});$('rtitle').textContent=loadRooms().find(x=>x.code===code)?.name||'合言葉ルーム';
+  drawQR();$('lobby').hidden=true;$('room').hidden=false;$('mycode').textContent=pretty(code);if(isNew)saveRoom(code,{last:Date.now()});$('rtitle').textContent=loadRooms().find(x=>x.code===code)?.name||'合言葉ルーム';
   S.joined=Date.now();renderLog(true);renderPeople();connect();
   if(isNew)$('dInvite').showModal();else if(matchMedia('(hover:hover)').matches)$('text').focus();
 }
@@ -2626,10 +2624,11 @@ async function enter(code,isNew){
 const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
 async function seal(o,key=S.key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))));const a=new Uint8Array(12+ct.length);a.set(iv);a.set(ct,12);return b64(a)}
 async function open(s,key=S.key){const a=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))))}
-const me=()=>({uid,pub:myPub,name:S.name,cw:C.on?C.with:'',call:C.on?C.id:null,cam:C.cam,muted:C.muted||!C.audio});
+const me=()=>({since:S.since,uid,pub:myPub,name:S.name,cw:C.on?C.with:'',call:C.on?C.id:null,muted:C.muted||!C.audio});
 async function send(o,keep){
+  if(!S.in&&!keep&&o.t!=='knock')return;
   o={id:rid(12),...o,sid};S.seen.add(o.id);
-  const data=await seal(o);if(keep)S.pending.set(o.id,data);
+  const data=await seal(o);if(keep)S.pending.set(o.id,data);if(!S.in&&o.t!=='knock')return;
   for(const c of S.clients)if(c.ready)push(c,data,keep?o.id:null);
 }
 function push(c,data,id){c.publish(S.topic,data,{qos:id?1:0},e=>{if(!e&&id&&S.pending.delete(id)){const el=document.querySelector(`[data-id="${id}"] .tm`);const m=S.msgs.get(id);if(el&&m)el.textContent=hm(m.ts)}})}
@@ -2639,27 +2638,53 @@ function connect(){
   for(const url of BROKERS){
     const c=mqtt.connect(url,{clientId:'ak'+rid(18),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:10000,queueQoSZero:false});
     c.ready=false;S.clients.push(c);
-    c.on('connect',()=>c.subscribe(S.topic,{qos:1},e=>{if(e)return;c.ready=true;net();for(const[id,d]of S.pending)push(c,d,id);hello()}));
+    c.on('connect',()=>c.subscribe(S.topic,{qos:1},e=>{if(e)return;c.ready=true;if(S.in){net();flush(c);hello()}else knock()}));
     c.on('close',()=>{c.ready=false;net()});c.on('error',()=>{});
     c.on('message',async(t,p)=>{let o;try{o=await open(p.toString())}catch{return}try{await receive(o)}catch(e){console.warn(e)}});
   }
   setInterval(()=>{here();sweep()},15000);setTimeout(net,12000);
 }
-function net(){const ok=S.clients.some(c=>c.ready);$('net').hidden=ok;if(!ok)$('net').textContent=Date.now()-S.joined<11000?'つないでいます…':'つながっていません。自動でつなぎ直しています。書いたメッセージは、つながったら送ります。'}
+const flush=c=>{for(const[id,d]of S.pending)push(c,d,id)};
+/* 入室：先にいる人を数えて、4人いたら入らない */
+const others4=()=>new Set([...S.people.values()].map(p=>p.uid).filter(u=>u!==uid));
+let kt;function knock(){send({t:'knock',uid});if(!kt)kt=setTimeout(admit,2500)}
+function admit(){
+  if(S.in||S.full)return;
+  const u=others4();for(const[k,v]of S.knocks)if(k<sid&&v!==uid)u.add(v);
+  if(u.size>=MAX)return full();
+  S.in=true;S.since=S.joined=Date.now();saveRoom(S.code,{last:Date.now()});
+  for(const c of S.clients)if(c.ready)flush(c);net();hello();renderPeople();syncCall();
+}
+/* ほぼ同時に入って4人をこえたときは、あとから入った人が出る */
+function trim(){
+  if(!S.in||others4().size<MAX)return;
+  const first=new Map([[uid,[S.since,sid]]]);for(const p of S.people.values()){const a=first.get(p.uid);if(!a||p.since<a[0]||p.since===a[0]&&p.sid<a[1])first.set(p.uid,[p.since,p.sid])}
+  const order=[...first].sort((a,b)=>a[1][0]-b[1][0]||(a[1][1]<b[1][1]?-1:1)).map(x=>x[0]);
+  if(order.indexOf(uid)>=MAX)full();
+}
+function full(){
+  if(S.full)return;S.full=true;if(C.on)hang();
+  try{sessionStorage.setItem('aikotoba:full','1')}catch{}
+  clearTimeout(addMsg.t);if(!loadRooms().some(x=>x.code===S.code))store.del('log:'+S.code);
+  history.replaceState(null,'',location.pathname);location.reload();
+}
+function net(){const ok=S.in&&S.clients.some(c=>c.ready);$('net').hidden=ok;if(!ok)$('net').textContent=Date.now()-S.joined<11000?'つないでいます…':'つながっていません。自動でつなぎ直しています。書いたメッセージは、つながったら送ります。'}
 addEventListener('pagehide',()=>{if(S.bye)for(const c of S.clients)if(c.ready)c.publish(S.topic,S.bye)});
 addEventListener('pageshow',e=>{if(e.persisted&&S.code)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.unread=0;seenView();title();if(S.code){hello();if(C.on)wake()}}});
 
 const helping=new Map();
 async function receive(o){
-  if(!o||typeof o!=='object'||typeof o.id!=='string'||o.sid===sid||typeof o.sid!=='string'||S.seen.has(o.id))return;
+  if(!o||typeof o!=='object'||typeof o.id!=='string'||o.sid===sid||typeof o.sid!=='string'||S.seen.has(o.id)||S.full)return;
+  if(!S.in&&!['here','hello','bye','knock'].includes(o.t))return;
   S.seen.add(o.id);if(S.seen.size>4000)S.seen=new Set([...S.seen].slice(-2000));
   const from=o.sid.slice(0,12);
-  if(o.t==='bye'){drop(from);return}
+  if(o.t==='bye'){S.knocks.delete(from);drop(from);return}
+  if(o.t==='knock'){S.knocks.set(from,str(o.uid,12));if(S.in)setTimeout(here,Math.random()*400);return}
   if(o.t==='hello'||o.t==='here'){
-    const old=S.people.get(from),p={sid:from,uid:str(o.uid,12),name:str(o.name,20)||'名なし',pub:str(o.pub,120),call:str(o.call,12)||null,cw:str(o.cw,12),cam:!!o.cam,muted:!!o.muted,at:Date.now(),typing:0};
+    const old=S.people.get(from),p={sid:from,since:Number(o.since)||0,uid:str(o.uid,12),name:str(o.name,20)||'名なし',pub:str(o.pub,120),call:str(o.call,12)||null,cw:str(o.cw,12),muted:!!o.muted,at:Date.now(),typing:0};
     if(p.pub&&!(old&&old.pub===p.pub)&&await uidOf(p.pub)!==p.uid)return;
-    const before=callers('').length;S.people.set(from,p);if(S.dm[p.uid])S.dm[p.uid].name=p.name;
+    const before=callers('').length;S.people.set(from,p);S.knocks.delete(from);if(S.dm[p.uid])S.dm[p.uid].name=p.name;if(!S.in)return;trim();if(S.full)return;
     if(!old){if(Date.now()-S.joined>4000)sys(p.name+'さんが入りました');here()}
     if(p.call&&!(old&&old.call===p.call)&&!S.hidden.has(p.uid)){
       if(p.cw===uid){if(!(C.on&&C.with===p.uid)&&p.uid!==uid)ring()}
@@ -2680,7 +2705,7 @@ async function receive(o){
   else if(o.t==='dmack'&&o.to===uid){const t=S.dm[str(o.uid,12)];if(t&&Array.isArray(o.ids)){for(const m of t.msgs)if(o.ids.includes(m.id)&&m.uid===uid)m.ok=1;saveDM();renderLog()}}
   else if(o.t==='rtc'&&o.to===sid)signal(from,o);
 }
-function drop(s){const p=S.people.get(s);if(!p)return;S.people.delete(s);sys(p.name+'さんが出ました');closePeer(s);renderPeople();syncCall()}
+function drop(s){const p=S.people.get(s);if(!p)return;S.people.delete(s);if(!S.in)return;sys(p.name+'さんが出ました');closePeer(s);renderPeople();syncCall()}
 function sweep(){const n=Date.now();for(const[s,p]of[...S.people]){if(n-p.at>130000)drop(s);else if(p.call&&n-p.at>50000){p.call=null;closePeer(s);renderPeople();syncCall()}}}
 setInterval(typing,1500);
 function typing(){const a=[...S.people.values()].filter(p=>Date.now()-p.typing<4000&&!S.hidden.has(p.uid)&&(S.view?p.uid===S.view&&p.tto===uid:!p.tto)).map(p=>p.name+'さん');$('typing').textContent=a.length?a.slice(0,3).join('、')+'が入力しています…':''}
@@ -2783,7 +2808,7 @@ $('sendany').onclick=()=>{allowed=T.value;$('dWarn').close();$('form').requestSu
 function renderPeople(){
   renderTabs();if(S.view)renderLog();
   const R=loadRooms().find(x=>x.code===S.code);if(R){const who=[...new Set([...[...S.people.values()].filter(p=>p.uid!==uid&&!S.hidden.has(p.uid)).map(p=>p.name),...(R.who||[])])].slice(0,6);if(who.join()!==(R.who||[]).join())saveRoom(S.code,{who})}
-  $('count').textContent=`${S.people.size+1}人がいます`;
+  $('count').textContent=`${others4().size+1}人がいます（${MAX}人まで）`;
   const u=$('plist');u.replaceChildren();
   const li=(id,n,x)=>{const l=el('li');l.append(avatar(id,n),el('span','',n+x));u.append(l);return l};
   li(uid,S.name,'（あなた）');
@@ -2810,6 +2835,7 @@ $('callbtn').onclick=()=>{if(C.on)return hang();if(S.view&&!here1(S.view)){toast
 $('calljoin').onclick=()=>{const i=invite1();if(C.on)hang();if(i)openView(i.uid);start(true,i?i.uid:'')};
 $('listen').onclick=()=>{$('dMic').close();start(false,want)};
 async function start(mic,w){
+  if(!S.in){toast('ルームにつながるまで待ってください');return}
   if(C.on||C.busy)return;C.busy=true;want=w;
   try{
     if(mic){
@@ -2819,35 +2845,23 @@ async function start(mic,w){
     C.on=true;C.with=w;C.id=rid(12);C.muted=false;wake();here();syncCall();
   }finally{C.busy=false}
 }
-function hang(){C.on=false;C.with='';C.id=null;for(const s of[...C.peers.keys()])closePeer(s);C.audio?.stop();C.video?.stop();C.audio=C.video=null;C.cam=false;try{lock?.release()}catch{}here();syncCall()}
+function hang(){C.on=false;C.with='';C.id=null;for(const s of[...C.peers.keys()])closePeer(s);C.audio?.stop();C.audio=null;try{lock?.release()}catch{}here();syncCall()}
 let lock;async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
 $('hang').onclick=hang;
 $('mic').onclick=()=>{if(!C.audio){toast('マイクなしで参加しています');return}C.muted=!C.muted;C.audio.enabled=!C.muted;here();syncCall()};
-async function camera(on){
-  if(C.busy)return;C.busy=true;
-  try{C.video?.stop();C.video=null;
-    if(on){const t=(await navigator.mediaDevices.getUserMedia({video:{facingMode:C.facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})).getVideoTracks()[0];if(!C.on){t.stop();return}C.video=t;t.onended=()=>{if(C.video===t)camera(false)}}
-    C.cam=on}
-  catch(e){C.cam=false;toast(e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定で許可してください。':'カメラを使えませんでした。')}
-  finally{C.busy=false}
-  for(const p of C.peers.values())await tracks(p);
-  if(C.on)here();syncCall();
-}
-$('cam').onclick=()=>camera(!C.cam);
-$('flip').onclick=()=>{C.facing=C.facing==='user'?'environment':'user';camera(true)};
-async function tracks(p){const[a,v]=p.pc.getTransceivers();try{if(a)await a.sender.replaceTrack(C.audio);if(v)await v.sender.replaceTrack(C.video)}catch(e){console.warn(e)}}
+async function tracks(p){const a=p.pc.getTransceivers()[0];try{if(a)await a.sender.replaceTrack(C.audio)}catch(e){console.warn(e)}}
 const rtc=(p,o)=>send({t:'rtc',w:C.with?1:0,to:p.sid,cs:C.id,tcs:p.cs,...o});
 function peer(s,cs){
   let p=C.peers.get(s);if(p&&p.cs===cs)return p;if(p)closePeer(s);
-  const pc=new RTCPeerConnection({iceServers:ICE}),stream=new MediaStream(),sound=new Audio();sound.autoplay=true;
-  p={sid:s,cs,pc,stream,sound,n:0,first:sid<s,ready:false,cands:[],out:[],tries:0,state:'つないでいます…',chain:Promise.resolve()};C.peers.set(s,p);
-  pc.ontrack=e=>{if(e.track.kind==='audio'){sound.srcObject=new MediaStream([e.track]);sound.play().catch(()=>toast('音が出ないときは、画面を1回タップしてください'))}else stream.addTrack(e.track);syncCall()};
+  const pc=new RTCPeerConnection({iceServers:ICE}),sound=new Audio();sound.autoplay=true;
+  p={sid:s,cs,pc,sound,n:0,first:sid<s,ready:false,cands:[],out:[],tries:0,state:'つないでいます…',chain:Promise.resolve()};C.peers.set(s,p);
+  pc.ontrack=e=>{if(e.track.kind==='audio'){sound.srcObject=new MediaStream([e.track]);sound.play().catch(()=>toast('音が出ないときは、画面を1回タップしてください'))}syncCall()};
   pc.onicecandidate=e=>{if(!e.candidate)return;p.out.push(e.candidate.toJSON());clearTimeout(p.ot);p.ot=setTimeout(()=>{if(C.peers.get(s)===p)rtc(p,{cands:p.out.splice(0)})},120)};
   pc.onconnectionstatechange=()=>{const st=pc.connectionState;
     if(st==='connected'){p.state='';p.tries=0}else if(st==='disconnected')p.state='つなぎ直しています…';
     else if(st==='failed'){if(p.tries<2){p.tries++;p.state='つなぎ直しています…';if(p.first)offer(p,true)}else p.state='つながりませんでした'}
     syncCall()};
-  if(p.first){pc.addTransceiver('audio',{direction:'sendrecv'});pc.addTransceiver('video',{direction:'sendrecv'});offer(p)}
+  if(p.first){pc.addTransceiver('audio',{direction:'sendrecv'});offer(p)}
   return p;
 }
 function offer(p,restart){p.chain=p.chain.then(async()=>{await tracks(p);await p.pc.setLocalDescription(await p.pc.createOffer({iceRestart:!!restart}));p.n++;p.ready=false;sendOffer(p,p.n,0)}).catch(e=>console.warn(e))}
@@ -2868,7 +2882,7 @@ function signal(from,o){
   }).catch(e=>console.warn(e));
 }
 function closePeer(s){const p=C.peers.get(s);if(!p)return;C.peers.delete(s);p.pc.onconnectionstatechange=null;p.pc.close();p.sound.srcObject=null;document.querySelector(`.tile[data-s="${s}"]`)?.remove()}
-function tile(s,u,n){let t=document.querySelector(`.tile[data-s="${s}"]`);if(!t){t=el('div','tile');t.dataset.s=s;const v=el('video');v.autoplay=true;v.playsInline=true;v.muted=true;if(s===sid)t.classList.add('me');const c=el('p');c.append(el('span'));t.append(avatar(u,n),v,c);$('tiles').append(t)}return t}
+function tile(s,u,n){let t=document.querySelector(`.tile[data-s="${s}"]`);if(!t){t=el('div','tile');t.dataset.s=s;if(s===sid)t.classList.add('me');const c=el('p');c.append(el('span'));t.append(avatar(u,n),c);$('tiles').append(t)}return t}
 function syncCall(){
   const inv=invite1(),others=C.on?callers(C.with):callers('');
   if(C.on){for(const p of others)peer(p.sid,p.call);for(const s of[...C.peers.keys()]){const q=S.people.get(s);if(q&&(!q.call||q.cw!==(C.with?uid:'')))closePeer(s)}}
@@ -2879,14 +2893,9 @@ function syncCall(){
   if(!C.on){$('tiles').replaceChildren();return}
   const off=C.muted||!C.audio;
   $('mic').classList.toggle('off',off);$('mic').lastElementChild.textContent=!C.audio?'マイクなし':off?'マイクを入れる':'マイクを切る';
-  $('cam').classList.toggle('off',C.cam);$('cam').lastElementChild.textContent=C.cam?'カメラを切る':'カメラを入れる';
-  $('flip').hidden=!(C.cam&&matchMedia('(pointer:coarse)').matches);
-  const paint=(s,u,n,cam,mute,state,stream)=>{const t=tile(s,u,n);t.classList.toggle('cam',cam);t.querySelector('p span').textContent=n+(state?'：'+state:mute?'（マイクオフ）':'');const v=t.querySelector('video');if(v.srcObject!==stream){v.srcObject=stream;v.play?.().catch(()=>{})}};
-  if(C.video!==syncCall.v){syncCall.v=C.video;syncCall.s=C.video?new MediaStream([C.video]):null}
-  paint(sid,uid,S.name+'（あなた）',C.cam,off,'',syncCall.s||null);
-  document.querySelector('.tile.me').classList.toggle('front',C.facing==='user');
-  for(const p of others){const c=C.peers.get(p.sid);if(c)paint(p.sid,p.uid,p.name,p.cam&&!c.state,p.muted,c.state,c.stream)}
-  $('tiles').classList.toggle('video',C.cam||others.some(p=>p.cam));
+  const paint=(s,u,n,mute,state)=>{tile(s,u,n).querySelector('p span').textContent=n+(state?'：'+state:mute?'（マイクオフ）':'')};
+  paint(sid,uid,S.name+'（あなた）',off,'');
+  for(const p of others){const c=C.peers.get(p.sid);if(c)paint(p.sid,p.uid,p.name,p.muted,c.state)}
 }
 setInterval(()=>{for(const p of C.peers.values()){const r=p.pc.getReceivers().find(r=>r.track.kind==='audio'),l=r?.getSynchronizationSources?.()[0]?.audioLevel||0;document.querySelector(`.tile[data-s="${p.sid}"]`)?.classList.toggle('talk',Date.now()-(p.loud=l>.015?Date.now():p.loud||0)<500)}},80);
 </script>
