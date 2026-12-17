@@ -209,15 +209,17 @@ const games=[
  {id:'daken',t:'打鍵無双：1秒で魔王を刻め',url:B+'dakenmusou/',src:G+'dakenmusou',g:['2D','タイピング'],
   d:'キーを打つたび忍者がワープして斬る、爆速タイピング×育成RPG。コンボで背景が変わり、覚醒モードで無双しよう。'},
  {id:'shinkai',t:'深海タイピングマスター',url:B,src:G+'mtvmtvmtv2021-qaz.github.io',g:['2D','タイピング'],
-  d:'潜水艇「マティ号」で深海を探検するタイピングRPG。実在する300種の魚とバトルして、仲間にしよう。'}
+  d:'潜水艇「マティ号」で深海を探検するタイピングRPG。実在する300種の魚とバトルして、仲間にしよう。'},
+ {id:'chat',t:'合言葉ルーム',url:B+'chat/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['チャット','オンライン'],isNew:true,notGame:true,
+  d:'登録なし、名前だけで使えるチャットルーム。QRコードや合言葉で友だちを呼んで、文字でも通話でも話せる。2人だけの個別トークもできる。'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IMG={};
 document.querySelectorAll('#imgs img').forEach(i=>IMG[i.dataset.id]=i.getAttribute('src'));
 const img=id=>IMG[id]||('img/'+id+'.jpg');
 document.getElementById('count').textContent=games.length+'作品';
-document.getElementById('row').innerHTML=games.map(x=>`<button type="button" class="sb" data-play="${esc(x.id)}" title="${esc(x.t)}" aria-label="${esc(x.t)}をあそぶ"><img src="${img(x.id)}" alt=""></button>`).join('');
-const genres=['すべて','3D','2D','アクション','シューティング','レース','ホラー','RPG','ミステリー','タイピング'];
+document.getElementById('row').innerHTML=games.map(x=>`<button type="button" class="sb" data-play="${esc(x.id)}" title="${esc(x.t)}" aria-label="${esc(x.t)}を${x.notGame?'ひらく':'あそぶ'}"><img src="${img(x.id)}" alt=""></button>`).join('');
+const genres=['すべて','3D','2D','アクション','シューティング','レース','ホラー','RPG','ミステリー','タイピング','チャット'];
 let cur='すべて';
 try{const s=localStorage.getItem('genre');if(genres.includes(s))cur=s}catch(e){}
 const chips=document.getElementById('chips'),grid=document.getElementById('grid');
@@ -229,7 +231,7 @@ function render(){
     <h3>${esc(x.t)}</h3>
     <ul class="tags">${x.g.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
     <p>${esc(x.d)}</p>
-    <div class="acts"><button type="button" class="btn" data-play="${esc(x.id)}">あそぶ ▶</button><a class="src" href="${esc(x.src)}">GitHub</a></div>
+    <div class="acts"><button type="button" class="btn" data-play="${esc(x.id)}">${x.notGame?'ひらく':'あそぶ'} ▶</button><a class="src" href="${esc(x.src)}">GitHub</a></div>
   </article>`).join(''):'<p class="empty">このジャンルの作品はまだありません。</p>';
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.g;try{localStorage.setItem('genre',cur)}catch(e){}render()});
@@ -287,7 +289,7 @@ function luckStart(){
   document.getElementById('fgo').onclick=luckRoll;
 }
 function luckRoll(){
-  const r=rnd(today()+salt),f=r()<.06?'超大吉':FORT[Math.floor(r()*5)],g=games[Math.floor(r()*games.length)],k=KEYS[Math.floor(r()*KEYS.length)],c=COL[Math.floor(r()*COL.length)];
+  const r=rnd(today()+salt),f=r()<.06?'超大吉':FORT[Math.floor(r()*5)],gs=games.filter(x=>!x.notGame),g=gs[Math.floor(r()*gs.length)],k=KEYS[Math.floor(r()*KEYS.length)],c=COL[Math.floor(r()*COL.length)];
   const big=document.getElementById('fbig'),btn=document.getElementById('fgo');btn.disabled=true;let n=0;
   const iv=setInterval(()=>{big.textContent=FORT[n++%FORT.length];if(n>14){clearInterval(iv);show()}},70);
   function show(){
