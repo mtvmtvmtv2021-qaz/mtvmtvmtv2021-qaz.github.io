@@ -2488,7 +2488,7 @@ var qrcode = function() {
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const BROKERS=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const ICE=window.__ICE||[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 const ALPHA='abcdefghjkmnpqrstuvwxyz23456789',KEEP=200;
 const store={get(k,d){try{const v=localStorage.getItem('aikotoba:'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('aikotoba:'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('aikotoba:'+k)}catch{}}};
