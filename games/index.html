@@ -192,6 +192,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 {
 const B='https://mtvmtvmtv2021-qaz.github.io/', G='https://github.com/mtvmtvmtv2021-qaz/';
 const games=[
+ {id:'koto',t:'コトダマの国',url:B+'kotodama-no-kuni/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['2D','タイピング','RPG'],isNew:true,
+  d:'名前をぬすまれて色が消えた世界を、言葉を打って取りもどすドット絵のタイピングRPG。7体のボス、船と空飛ぶ鳥のオープンワールド、仲間モンスター、鍛冶屋、クリア後のうら世界30階と闘技場つき。'},
  {id:'garage',t:'ガレージ・グランプリ',url:B+'garage-grand-prix/',src:G+'garage-grand-prix',g:['3D','レース','オンライン'],isNew:true,
   d:'21種類のパーツで自分だけのマシンを組み立てて走る3Dレース。海沿い、雪山、市街地など8コース。最大6人のオンライン対戦と、Chromebook向けの軽量モードつき。キーボードで遊ぶゲーム。'},
  {id:'micro',t:'ミクロ・アドベンチャー',url:B+'micro-adventure/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['3D','アクション'],isNew:true,
@@ -237,10 +239,10 @@ render();
 
 // ---- 心理テスト ----
 const Q=[
- {q:'休みの日、なにをする？',a:[['知らない場所を探検する',['micro','shinkai']],['友だちと集まってワイワイ',['zombie','bunbou']],['部屋でじっくりパズルや考えごと',['tantei','neji']],['とにかく体を動かす',['sky','daken']]]},
+ {q:'休みの日、なにをする？',a:[['知らない場所を探検する',['micro','shinkai','koto']],['友だちと集まってワイワイ',['zombie','bunbou']],['部屋でじっくりパズルや考えごと',['tantei','neji']],['とにかく体を動かす',['sky','daken']]]},
  {q:'こわい話はすき？',a:[['大好き！もっと聞きたい',['neji','zombie']],['ちょっとだけならOK',['tantei','micro']],['にがて…',['shinkai','daken']],['気にしない。それより速さ',['sky','bunbou']]]},
- {q:'ピンチのとき、どうする？',a:[['仲間を呼ぶ',['zombie','shinkai']],['手元の道具でなんとかする',['bunbou','micro']],['落ちついて手がかりを探す',['tantei','neji']],['全力ダッシュで切りぬける',['sky','daken']]]},
- {q:'いちばんワクワクするのは？',a:[['海や生き物',['shinkai','micro']],['ロボットや乗り物',['sky','zombie']],['なぞとひみつ',['tantei','neji']],['必殺技とコンボ',['daken','bunbou']]]}
+ {q:'ピンチのとき、どうする？',a:[['仲間を呼ぶ',['zombie','shinkai','koto']],['手元の道具でなんとかする',['bunbou','micro']],['落ちついて手がかりを探す',['tantei','neji']],['全力ダッシュで切りぬける',['sky','daken']]]},
+ {q:'いちばんワクワクするのは？',a:[['海や生き物',['shinkai','micro']],['ロボットや乗り物',['sky','zombie']],['なぞとひみつ',['tantei','neji']],['必殺技とコンボ',['daken','bunbou','koto']]]}
 ];
 const TYPES={
  micro:['好奇心いっぱいの探検家タイプ','見たことのないものを見つけると、じっとしていられないあなた。小さな発見をたくさん集めるのが得意です。'],
@@ -250,6 +252,7 @@ const TYPES={
  zombie:['仲間思いのリーダータイプ','こまったときほどみんなをまとめるあなた。どんなピンチでも、仲間と一緒なら生きのびられます。'],
  tantei:['小さなことに気づく名探偵タイプ','人が見のがすちょっとした違いに気づくあなた。話を聞いて、うそを見ぬくのが得意かも。'],
  daken:['一気に決める集中力タイプ','スイッチが入るとものすごい集中力を出すあなた。リズムに乗ったら止まりません。'],
+ koto:['ことばで世界を変える冒険者タイプ','言葉の力を信じているあなた。コツコツ打って強くなり、広い世界を自分のペースで冒険するのが大好きです。'],
  shinkai:['マイペースな研究者タイプ','自分のペースでじっくり楽しむあなた。生き物や自然のふしぎを知るのが大好きです。']
 };
 const quiz=document.getElementById('quiz');let qi=0,sc={};

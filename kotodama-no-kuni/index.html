@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コトダマの国</title>
+<meta name="description" content="見下ろし型のドット絵タイピングRPG。言葉を打って、名前をぬすまれた世界に色を取りもどそう。7体のボス、船と空飛ぶ鳥、仲間モンスター、鍛冶屋、クリア後のうら世界30階と闘技場つき。">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="コトダマの国">
+<meta property="og:description" content="言葉を打って世界に色を取りもどす、ドット絵タイピングRPG">
+<meta property="og:image" content="https://mtvmtvmtv2021-qaz.github.io/kotodama-no-kuni/icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Yuji+Boku&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#17122b;--panel:#211a3df2;--line:#6f62a8;--paper:#f4f0ff;--dim:#b9afdb;--red:#ff5a3c;--gold:#ffd25e;--mp:#5cc8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--paper);font:16px/1.6 DotGothic16,"MS Gothic",monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ruby rt{font-size:.55em;color:var(--dim)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:6px;box-shadow:0 0 0 3px var(--ink)}
+#st{position:absolute;left:12px;top:12px;padding:8px 12px;width:min(215px,44vw);font-size:14px;line-height:1.35}
+.bar{height:10px;background:#0c0919;border-radius:2px;margin:2px 0 5px;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;transition:width .15s}
+#ar{position:absolute;right:12px;top:12px;padding:8px 12px;max-width:min(270px,48vw);font-size:14px;line-height:1.4;text-align:right}
+#ar b{font-size:17px;font-weight:400;color:var(--gold)}
+#mbtn{position:absolute;right:12px;top:108px;padding:6px 12px;min-height:40px;font-size:14px}
+#low{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#sp{display:flex;gap:6px;flex-wrap:wrap}
+#sp div{padding:4px 9px;font-size:15px;line-height:1.3}#sp small{display:block;font-size:13px;color:var(--dim)}
+#sp .no{opacity:.4}
+#ch{padding:5px 10px;width:190px;font-size:14px;line-height:1.3;flex:none}
+#ch.ok{border-color:var(--gold);animation:pl .5s infinite alternate}@keyframes pl{to{box-shadow:0 0 0 3px var(--ink),0 0 22px var(--gold)}}
+#cb{position:absolute;left:14px;top:126px;font-size:26px;line-height:1;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+#bs{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(340px,34vw);text-align:center;font-size:15px;text-shadow:2px 2px 0 var(--ink)}
+#bs .bar{height:14px;border:2px solid var(--paper)}
+#toast{position:absolute;left:50%;bottom:92px;z-index:2;width:max-content;transform:translateX(-50%);padding:8px 20px;font-size:18px;text-align:center;max-width:90%}
+#dl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,94%);padding:14px 20px 12px;font-size:18px;min-height:118px}
+#dl b{display:block;color:var(--gold);font-weight:400;font-size:16px}
+#dl{display:flex;gap:16px;align-items:center}#dl p{margin:2px 0 0}#dl>div:nth-child(2){flex:1}
+#dl span{position:absolute;right:16px;bottom:6px;color:var(--gold);font-size:14px;animation:bb .6s infinite alternate steps(2)}@keyframes bb{to{transform:translateY(3px)}}
+.pf{width:112px;height:126px;flex:none;margin:-40px 0 -2px;background:linear-gradient(#4b3f8f,#2b2260);border:3px solid var(--gold);border-radius:6px;overflow:hidden}.pf canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#dl.nop .pf,#dl .pf:empty{display:none}#dl.nop{text-align:center;min-height:90px}
+#skip{position:absolute;right:14px;bottom:14px;padding:6px 14px;min-height:40px;font-size:14px;z-index:3}
+.hint{font-size:14px;color:var(--dim);margin:12px 0 0!important}
+#low.peace{visibility:hidden}
+.mk{max-width:620px}.mkg{display:flex;gap:20px;align-items:center;text-align:left}.mkp{display:flex;align-items:flex-end;gap:10px;flex:none;background:linear-gradient(#4b3f8f,#2b2260);border:3px solid var(--gold);border-radius:8px;padding:10px}
+#mkf{width:128px;height:144px;image-rendering:pixelated}#mks{width:60px;height:78px;image-rendering:pixelated}#mkr{flex:1;display:grid;gap:6px}
+.mkrow{display:grid;grid-template-columns:5.5em 40px 1fr 40px;align-items:center;gap:4px;padding:2px 8px;border:2px solid transparent;border-radius:6px}.mkrow b{font-weight:400;text-align:center;font-size:18px}.mkrow button{min-height:40px;background:#2d2454;border-radius:5px}
+.mkrow.on,.mkb.on{border-color:var(--gold);background:#3b2f6d}.mkb{min-height:44px;border:2px solid var(--line);border-radius:6px;background:#2d2454;margin-top:6px}
+@media(max-width:620px){.mkg{flex-direction:column}}
+.chant{position:relative;overflow:visible}.cut{position:absolute;left:0;right:0;bottom:100%;height:150px;margin-bottom:8px;overflow:hidden;background:linear-gradient(100deg,#e8304a 0 18%,#1f2850 18% 70%,#39d6ff 70% 72%,#1f2850 72%);border-block:3px solid #fff;animation:cut .3s}.cut canvas{position:absolute;left:8%;top:-84px;width:256px;height:288px;image-rendering:pixelated}@keyframes cut{from{transform:translateX(-100%)}}
+#md{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0920a8;padding:14px;overflow:auto}
+#md>div{padding:20px 24px;width:min(680px,100%);text-align:center;margin:auto}
+#md h2{font:400 26px/1.3 "Yuji Boku",DotGothic16,serif;margin:0 0 6px;color:var(--gold)}
+#md p{margin:4px 0 12px}
+#md.ti{background:none;align-items:flex-end}
+#md.ti>div{background:#17122be0;margin:0 auto 3vh}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cs button{padding:10px 8px;min-height:64px;line-height:1.3;border:2px solid var(--line);border-radius:6px;background:#2d2454}
+.cs button:hover,.cs .on{border-color:var(--gold);background:#3b2f6d}
+.cs small{display:block;color:var(--dim);font-size:14px}
+.w{font-size:22px}.w i{font-style:normal;color:var(--red)}
+.r{display:block;font-size:15px;color:var(--dim);letter-spacing:.06em}.r i{font-style:normal;color:var(--red)}
+.big .w{font-size:clamp(24px,5vw,38px);line-height:1.35;overflow-wrap:anywhere}.big .r{font-size:18px;overflow-wrap:anywhere}
+#logo{position:absolute;left:0;right:0;top:9%;text-align:center;font:400 clamp(46px,11vw,104px)/1.05 "Yuji Boku",serif;color:#fff;text-shadow:0 4px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),0 9px 0 var(--ink)}
+#logo small{display:block;font:18px/1.6 DotGothic16,monospace;text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink)}
+#tc{display:none;gap:8px;padding:8px;background:var(--ink);align-items:center}
+.touch #tc{display:flex}
+#dp{display:grid;grid-template:repeat(3,44px)/repeat(3,40px);flex:none}
+#dp button,#kb button{background:#2d2454;border:1px solid var(--line);border-radius:5px;touch-action:none}
+#kb{flex:1;display:grid;gap:5px}#kb div{display:flex;gap:3px;justify-content:center}#kb button{flex:1;max-width:46px;height:44px;padding:0;font-size:17px}
+@media(max-width:620px){.pf{width:80px;height:90px}#tc{flex-direction:column}#kb{width:100%}#st,#ar{font-size:13px;padding:6px 8px}#ch{width:132px}#dl{font-size:16px}#bs{top:150px;width:60vw}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden>
+   <div id="st" class="box"><div id="lv"></div><div class="bar"><i id="hpb" style="background:#ff5a6e"></i></div><div id="mpt"></div><div class="bar"><i id="mpb" style="background:var(--mp)"></i></div><div class="bar" style="height:5px;margin:0"><i id="xpb" style="background:var(--gold)"></i></div></div>
+   <div id="cb"></div>
+   <div id="ar" class="box"></div>
+   <button id="mbtn" class="box">メニュー Esc</button>
+   <div id="bs" hidden><span id="bn"></span><div class="bar"><i id="bh" style="background:var(--red)"></i></div></div>
+   <div id="low"><div id="sp"></div><button id="ch" class="box" style="pointer-events:auto"><span id="cht"></span><div class="bar" style="margin:3px 0 0"><i id="chb" style="background:var(--gold)"></i></div></button></div>
+  </div>
+  <div id="logo">コトダマの国<small>うしなわれた名前を、打って取りもどせ</small></div>
+  <button id="skip" class="box" hidden>スキップ Space</button>
+  <div id="toast" class="box" hidden></div>
+  <div id="dl" class="box" hidden></div>
+  <div id="md" hidden></div>
+ </div>
+ <div id="tc"><div id="dp"></div><div id="kb"></div></div>
+</div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="field.js"></script>
+<script src="opening.js"></script>
+<script src="battle.js"></script>
+<script src="game.js"></script>
+<script src="world2.js"></script>
+</body>
+</html>
