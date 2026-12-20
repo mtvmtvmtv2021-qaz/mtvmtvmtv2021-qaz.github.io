@@ -75,6 +75,10 @@ h3{color:var(--gold);margin:12px 0 8px;font-weight:normal;font-size:1.05rem}
 #titleSub{width:min(360px,70vw);margin:0 auto 24px;display:block;animation:bob 3s steps(6) infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
 #pressStart{animation:blink 1.2s steps(2) infinite;font-size:1.1rem}
+#sequelLink{display:block;margin-top:22px;padding:10px 18px;text-align:center;color:var(--ink);text-decoration:none;background:#2a1a5a;border:3px solid var(--gold);box-shadow:0 0 0 3px #01050c,4px 4px 0 3px rgba(0,0,0,.5);font-size:1rem;line-height:1.5}
+#sequelLink:hover,#sequelLink:focus-visible{background:#3d2a80;outline:none}
+#sequelLink .nw{background:var(--gold);color:#201800;font-size:.72rem;padding:1px 6px;margin-right:8px;vertical-align:middle}
+#sequelLink small{display:block;color:var(--dim);font-size:.75rem}
 #scr-title .note{margin-top:28px;font-size:.78rem;color:var(--dim);text-align:center;line-height:2}
 
 /* Hub */
@@ -359,6 +363,7 @@ textarea{width:100%;height:70px;background:#01050c;color:var(--ink);border:2px s
       IMEはオフ（半角英数）で ／ <span class="kbd">Esc</span> 一時停止・戻る<br>
       「し」は SHI / SI、「ん」は N / NN など色々な打ち方OK（小文字のまま打ってOK）
     </div>
+    <a id="sequelLink" href="jiku-typing-master/" onclick="event.stopPropagation()"><span class="nw">NEW</span>続編「時空タイピングマスター」で遊ぶ ▶<small>マティ博士とタイムマシンで8つの時代へ！</small></a>
   </section>
 
   <section id="scr-hub" class="screen hidden">
