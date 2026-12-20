@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時空タイピングマスター</title>
+<meta name="claude:search" content="深海タイピングマスターの続編となる、ブラウザで遊べるドット絵のタイピングRPG。マティ博士が改造したタイムマシン「マティ号」で恐竜時代・縄文・平安・戦国・江戸・未来をめぐり、ローマ字で言葉を打ってジクウモンスターと戦う。打った言葉の解説が時空図鑑に記録され、クイズや仲間、改造、ライバルとの勝負もある学習ゲーム。">
+<meta name="description" content="深海タイピングマスターの続編。マティ博士のタイムマシンで恐竜・縄文・弥生・平安・戦国・江戸・明治・未来の8時代32ステージをめぐる、無料のドット絵タイピングRPG。言葉を打つと歴史や科学の解説が図鑑に記録され、楽しく学べる。">
+<meta name="keywords" content="タイピングゲーム,タイピング練習,無料,ブラウザゲーム,歴史,学習,RPG,時空タイピングマスター,深海タイピングマスター">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0820">
+<meta property="og:title" content="時空タイピングマスター">
+<meta property="og:description" content="タイムマシンで8つの時代をめぐる、歴史が学べるドット絵タイピングRPG">
+<meta property="og:image" content="https://mtvmtvmtv2021-qaz.github.io/jiku-typing-master/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#e4f8ff;--dim:#8aa6c8;--cy:#7fe9ff;--cyd:#1d5a78;--warn:#ff5d73;--gold:#ffd84a;--vi:#b48cff;--bg:#0a0820;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#05040f;color:var(--ink);font-family:'DotGothic16',monospace;-webkit-font-smoothing:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+img.px,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.pbox{background:rgba(8,10,34,.92);border:3px solid var(--cy);box-shadow:0 0 0 3px #01050c,0 0 0 6px var(--cyd),6px 6px 0 6px rgba(0,0,0,.5)}
+button{font-family:inherit;color:var(--ink);background:#14205a;border:3px solid var(--cy);box-shadow:inset -3px -3px 0 #0a1233,inset 3px 3px 0 #3a5cbf;padding:.55em 1.1em;font-size:1rem;cursor:pointer;border-radius:0;min-height:44px}
+button:hover:not(:disabled),button:focus-visible{background:#22348a;outline:none;border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+.dim{color:var(--dim)}.gold{color:var(--gold)}
+</style>
+</head>
+<body>
+<style>
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;min-height:100vh;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;padding:12px}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+h2{margin:0;font-weight:400;font-size:1.4rem;color:var(--gold)}
+.toolbar{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap}.toolbar .sp{flex:1}
+button.sm{padding:.3em .8em;font-size:.9rem;min-height:40px}
+.pbar{height:12px;background:#02040c;border:2px solid #01050c;box-shadow:0 0 0 2px #3a4a7a;position:relative;overflow:hidden}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--cy);transition:width .15s steps(4)}
+.b-hp{background:linear-gradient(#7dff9e,#2fbf5a)!important}.b-hp.low{background:linear-gradient(#ff9a9a,#e03a4a)!important}
+.b-atk{background:linear-gradient(#e0b8ff,#8b4dff)!important}.b-en{background:linear-gradient(#9ff6ff,#2aa8d8)!important}.b-en.low{background:linear-gradient(#ffb0b0,#ff4d5e)!important}
+.b-exp{background:linear-gradient(#ffe98a,#c49a1a)!important}.b-sp{background:linear-gradient(#ffb0f0,#e04ab8)!important}
+.pbar.thin{height:8px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:20;padding:8px 18px;font-size:1rem;pointer-events:none;transition:opacity .3s;opacity:0}
+#toast.on{opacity:1}
+</style>
+<canvas id="bg" width="320" height="180"></canvas>
+<div id="toast" class="pbox"></div>
+<div id="app">
+
+<style>
+#scr-title{justify-content:center;text-align:center;min-height:calc(100vh - 24px)}
+.logo{margin:0;font-weight:400;font-size:clamp(34px,7vw,64px);line-height:1.05;color:#ffe9a8;text-shadow:3px 3px 0 #6b3fd1,6px 6px 0 #01050c;letter-spacing:.04em}
+.logoEn{letter-spacing:.6em;color:var(--dim);font-size:.85rem;margin-top:6px}
+#titleSub{width:min(300px,62vw);margin:20px 0 6px;animation:bob 2.4s steps(4) infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#pressStart{animation:blink 1.2s steps(2) infinite;font-size:1.15rem;margin-top:14px}
+@keyframes blink{50%{opacity:0}}
+#scr-title .note{margin-top:22px;font-size:.8rem;color:#b8c8e8;line-height:2;text-shadow:2px 2px 0 #01050c;background:rgba(5,4,15,.6);padding:6px 14px}
+.kbd{border:2px solid var(--dim);padding:0 6px}
+</style>
+<section id="scr-title" class="screen">
+ <h1 class="logo">時空タイピングマスター</h1>
+ <div class="logoEn">TIME TYPING MASTER</div>
+ <div class="dim">～ 深海タイピングマスター 第2弾 ～</div>
+ <img id="titleSub" class="px" alt="マティ号">
+ <div id="pressStart">— PRESS ENTER —</div>
+ <div class="note">表示されたローマ字を打って、時空ビームを撃て！<br>IMEはオフ（半角英数）で ／ <span class="kbd">Esc</span> 一時停止・もどる<br>「し」は SHI / SI、「ん」は N / NN など、いろいろな打ち方OK</div>
+</section>
+
+<style>
+#scr-story{justify-content:flex-end;padding-bottom:10vh;min-height:calc(100vh - 24px)}
+#storyChapter{font-size:clamp(1.3rem,4vw,2rem);color:var(--gold);text-shadow:3px 3px 0 #01050c;opacity:0;transition:opacity .4s}
+#storyChapter.on{opacity:1}
+.storyBox{width:min(860px,100%);display:grid;grid-template-columns:auto 1fr;gap:16px;padding:16px 18px 22px;position:relative;cursor:pointer;min-height:170px}
+#storyFace{width:96px;height:96px;border:3px solid var(--cy);background:#101848}
+#storySpeaker{color:var(--cy);margin-bottom:6px;min-height:1.2em}
+#storyText{line-height:1.9;font-size:1.08rem;white-space:pre-wrap}
+.tri{position:absolute;right:14px;bottom:8px;animation:blink 1s steps(2) infinite;color:var(--gold)}
+@media(max-width:600px){.storyBox{grid-template-columns:1fr}#storyFace{width:64px;height:64px}}
+</style>
+<section id="scr-story" class="screen hidden">
+ <div id="storyChapter"></div>
+ <div class="pbox storyBox" id="storyBox"><img id="storyFace" class="px" alt=""><div><div id="storySpeaker"></div><div id="storyText"></div></div><span class="tri">▼</span></div>
+ <div class="dim" style="font-size:.85rem">Enter・クリックで進む ／ Esc でスキップ</div>
+</section>
+
+<style>
+.labSign{background:#2a1a5a;border:3px solid var(--gold);padding:4px 16px;font-size:.9rem;color:var(--gold);letter-spacing:.1em}
+.hubTop{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;width:min(900px,100%);padding:16px}
+#matiImg{width:96px;height:96px;border:3px solid var(--cy);background:#101848}
+#hubTalk{line-height:1.8;min-height:3.6em}
+#hubTalk b{color:var(--cy);font-weight:400}
+.hubStats{display:flex;gap:8px 20px;flex-wrap:wrap;margin:10px 0 6px;font-size:.95rem}
+.hubStats b{font-weight:400;color:var(--cy)}
+.kakera{display:flex;gap:6px;margin-top:8px}
+.kakera i{width:18px;height:18px;transform:rotate(45deg);border:2px solid #01050c;background:#223;display:block}
+.menuGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(900px,100%)}
+.menuGrid button{padding:14px 12px;text-align:left;font-size:1.05rem}
+.menuGrid button small{display:block;color:var(--dim);font-size:.75rem;margin-top:4px}
+.menuGrid button .k{color:var(--gold);margin-right:6px}
+@media(max-width:700px){.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hubTop{grid-template-columns:1fr}#matiImg{width:64px;height:64px}}
+</style>
+<section id="scr-hub" class="screen hidden">
+ <div class="labSign">MATI TIME LAB　マティ時空研究所</div>
+ <div class="pbox hubTop">
+  <img id="matiImg" class="px" alt="マティ博士">
+  <div>
+   <div id="hubTalk"></div>
+   <div class="hubStats"><span>探検家 Lv <b id="hLv"></b></span><span>ATK <b id="hAtk"></b></span><span>エネルギー <b id="hEn"></b></span><span class="gold">時の砂 <b id="hSand" class="gold"></b></span><span class="gold">★ <b id="hStar" class="gold"></b></span></div>
+   <div class="pbar thin"><i id="hExp" class="b-exp"></i></div>
+   <div class="kakera" id="hKakera" title="時代のカケラ"></div>
+  </div>
+ </div>
+ <div class="menuGrid">
+  <button data-menu="eras"><span class="k">1</span>時代へ出発<small>タイムマシンで冒険へ</small></button>
+  <button data-menu="lab"><span class="k">2</span>マティ号の改造<small>時の砂でパワーアップ</small></button>
+  <button data-menu="dex"><span class="k">3</span>時空図鑑<small>ことば・モンスター・仲間</small></button>
+  <button data-menu="pquiz"><span class="k">4</span>博士のクイズ<small>学んだことを10問でチェック</small></button>
+  <button data-menu="ach"><span class="k">5</span>実績<small id="achSmall"></small></button>
+  <button data-menu="snd"><span class="k">6</span><span id="sndLbl">サウンド ON</span><small>効果音の切りかえ</small></button>
+ </div>
+</section>
+
+<style>
+.zlist{display:flex;flex-direction:column;gap:10px;width:min(900px,100%)}
+.zrow{display:grid;grid-template-columns:132px 1fr auto;gap:14px;align-items:center;padding:10px 14px;cursor:pointer;text-align:left}
+.zrow.locked{opacity:.45;cursor:default}
+.zrow img{width:132px;border:2px solid #01050c}
+.zrow .zn{font-size:1.2rem}
+.zrow .zy{color:var(--dim);font-size:.85rem}
+.zrow .zs{font-size:.85rem;text-align:right;line-height:1.7}
+@media(max-width:600px){.zrow{grid-template-columns:84px 1fr}.zrow img{width:84px}.zrow .zs{grid-column:1/-1;text-align:left}}
+</style>
+<section id="scr-eras" class="screen hidden">
+ <div class="toolbar" style="width:min(900px,100%)"><h2>どの時代へ行く？</h2><span class="sp"></span><button class="sm" data-back>◀ もどる</button></div>
+ <div class="zlist" id="zlist"></div>
+</section>
+
+<style>
+.stHead{width:min(900px,100%);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.goalRow{display:grid;grid-template-columns:1fr auto 160px;gap:12px;align-items:center;font-size:.92rem;color:var(--dim)}
+.goalRow.ok{color:#7dff9e}
+.stList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(900px,100%)}
+.scard{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px}
+.scard.locked{opacity:.75;filter:grayscale(.6);background:rgba(8,10,34,.96)}
+.scard .sn{font-size:1.15rem}.scard .ss{font-size:1.3rem;letter-spacing:.1em}
+.scard small{color:var(--dim);font-size:.78rem;line-height:1.5}.scard small.mis{color:#b8c8e8}.scard small.why{color:var(--warn)}
+.bossMk{background:var(--warn);color:#fff;font-size:.7rem;padding:0 6px;vertical-align:middle}
+@media(max-width:640px){.stList{grid-template-columns:1fr}.goalRow{grid-template-columns:1fr auto}.goalRow .pbar{grid-column:1/-1}}
+</style>
+<section id="scr-stages" class="screen hidden">
+ <div class="toolbar" style="width:min(900px,100%)"><h2 id="stTitle"></h2><span class="sp"></span><button class="sm" id="stBack">◀ 時代えらび</button></div>
+ <div class="pbox stHead" id="stGoal"></div>
+ <div class="stList" id="stList"></div>
+ <div class="dim" style="font-size:.85rem">1〜4 キーでもえらべる ／ Esc でもどる</div>
+</section>
+
+<style>
+.mapRoute{display:flex;align-items:center;gap:4px;margin:4px 0 8px;flex-wrap:wrap;justify-content:center}
+.mapRoute i{width:22px;height:22px;border:3px solid var(--cy);background:#0a1030;display:block}
+.mapRoute i.done{background:var(--cy)}.mapRoute i.now{background:var(--gold);animation:blink 1s steps(2) infinite}.mapRoute i.boss{border-color:var(--warn);width:30px;height:30px}
+.mapRoute b{width:14px;height:3px;background:var(--cyd)}
+.card{width:min(260px,44vw);padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.card img{width:96px;height:96px}
+.card .ct{font-size:1.15rem;color:var(--gold)}
+.card small{color:var(--dim);font-size:.8rem;line-height:1.6}
+.runInfo{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;width:min(700px,100%);padding:10px 16px}
+.runInfo .pbar{width:180px;display:inline-block;vertical-align:middle}
+</style>
+<section id="scr-map" class="screen hidden">
+ <h2 id="mapTitle"></h2>
+ <div class="mapRoute" id="mapRoute"></div>
+ <div class="dim">どちらへ進む？（1・2 キーでもえらべる）</div>
+ <div id="mapCards" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"></div>
+ <div class="pbox runInfo" id="runInfo"></div>
+ <button class="sm" id="mapQuit">研究所へもどる（探検をおわる）</button>
+</section>
+
+<style>
+#field{position:relative;width:min(900px,100%);height:clamp(280px,50vh,430px);padding:0;overflow:hidden;background:linear-gradient(180deg,rgba(10,8,40,.25),rgba(2,4,16,.55))}
+#field.shake,#app.shake{animation:shake .3s steps(4)}
+@keyframes shake{25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-3px,-2px)}}
+.infoBox{padding:6px 14px 9px 12px;background:rgba(8,10,34,.9);border-left:4px solid var(--ink);border-bottom:4px solid var(--ink);position:absolute;z-index:2}
+.ibName{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:clamp(.9rem,2.4vw,1.15rem)}
+.ibRow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ibRow .hpl{font-size:.68rem;background:var(--gold);color:#201800;padding:0 4px;min-width:2.8em;text-align:center;line-height:1.4}
+.ibRow .hpl.atk{background:#b46bff;color:#fff}.ibRow .hpl.exp{background:#c49a1a}.ibRow .hpl.en{background:#2aa8d8;color:#fff}
+.ibRow .pbar{flex:1}
+.ibNum{text-align:right;font-size:.85rem;margin-top:2px}
+#eBox{left:3%;top:5%;width:42%}
+#pBox{right:3%;bottom:27%;width:40%}
+#eArtWrap{position:absolute;right:3%;top:2%;width:44%;height:50%;display:flex;align-items:center;justify-content:center;z-index:1}
+#pArtWrap{position:absolute;left:3%;bottom:24%;width:40%;height:42%;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+.plat{position:absolute;border-radius:50%;background:var(--plat,#9a8a6a);box-shadow:inset 0 -6px 0 rgba(0,0,0,.28),0 0 0 3px rgba(0,0,0,.4)}
+#eArtWrap .plat{left:10%;right:10%;bottom:2%;height:20%}
+#pArtWrap .plat{left:4%;right:4%;bottom:0;height:26%}
+#eArt{position:relative;width:70%;height:78%;margin-bottom:6%;display:flex;align-items:center;justify-content:center}
+#eArt img{width:auto;height:100%;max-width:100%;max-height:100%;object-fit:contain;animation:bob 2.4s steps(4) infinite}
+#eArt.boss{width:92%;height:90%;margin-bottom:2%}
+#eArt.boss img{filter:drop-shadow(0 0 10px rgba(255,80,120,.8))}
+#eArt.hit img{animation:hit .3s steps(3)}
+@keyframes hit{33%{transform:translateX(10px);filter:brightness(3)}66%{transform:translateX(-8px)}}
+#eArt.dead img{animation:dead .8s steps(6) forwards}
+@keyframes dead{to{opacity:0;transform:scale(.4) translateY(30px)}}
+#pArt{position:relative;width:84%;margin-bottom:8%;animation:bob 2s steps(4) infinite}
+#pArt.fire{animation:fire .25s steps(2)}
+@keyframes fire{50%{transform:translateX(14px)}}
+#msgBox{position:absolute;left:0;right:0;bottom:0;height:24%;background:rgba(5,6,22,.95);border-top:3px solid var(--cy);padding:8px 16px;font-size:clamp(.85rem,2.2vw,1rem);line-height:1.6;z-index:3;overflow:hidden}
+#msgBox b{color:var(--gold);font-weight:400}
+.dmg{position:absolute;z-index:4;font-size:1.6rem;color:var(--gold);text-shadow:2px 2px 0 #01050c;animation:dmg .9s steps(6) forwards;pointer-events:none}
+.dmg.bad{color:var(--warn)}.dmg.heal{color:#7dff9e}
+@keyframes dmg{to{transform:translateY(-50px);opacity:0}}
+.beam{position:absolute;height:8px;z-index:3;background:linear-gradient(90deg,rgba(127,233,255,0),#7fe9ff,#fff);box-shadow:0 0 12px #7fe9ff;animation:beam .25s steps(3) forwards;transform-origin:left center}
+.beam.foe{background:linear-gradient(90deg,#fff,#b46bff,rgba(180,107,255,0));box-shadow:0 0 12px #b46bff}
+@keyframes beam{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
+#wordBox{width:min(780px,100%);padding:12px 18px 14px;text-align:center;position:relative;cursor:text}
+#wTag{position:absolute;left:10px;top:-14px;background:var(--gold);color:#201800;font-size:.75rem;padding:1px 8px}
+#wDisp{font-size:clamp(1.5rem,5vw,2.4rem);letter-spacing:.06em;line-height:1.3}
+#wKana{font-size:.95rem;color:var(--dim);margin:2px 0 6px;letter-spacing:.12em}
+#wKana .done{color:var(--cy)}
+#wRoma{font-size:clamp(1.1rem,3.4vw,1.55rem);letter-spacing:.1em;word-break:break-all;text-transform:uppercase}
+#rTyped{color:#4f7fb0}#rNext{color:#01050c;background:var(--cy)}
+#wordBox.miss{animation:miss .2s steps(3)}
+@keyframes miss{33%{transform:translateX(-5px);border-color:var(--warn)}66%{transform:translateX(5px);border-color:var(--warn)}}
+#bBottom{display:flex;gap:14px;align-items:center;width:min(900px,100%);flex-wrap:wrap;justify-content:space-between}
+#stats{display:flex;gap:14px}
+#stats span{font-size:.75rem;color:var(--dim);display:flex;flex-direction:column;align-items:center}
+#stats b{font-weight:400;font-size:1.2rem;color:var(--ink)}
+#spWrap{display:flex;align-items:center;gap:8px;font-size:.8rem}
+#spWrap .pbar{width:120px}
+#spNext{width:40px;height:40px;border:2px solid var(--cy);background:#101848}
+#partyMini{display:flex;gap:4px}
+#partyMini img{width:28px;height:28px;border:2px solid #3a4a7a;background:#101848}
+@media(max-width:600px){#eBox,#pBox{width:52%}#eBox{left:2%}#pBox{right:2%}#eArtWrap{width:46%}}
+</style>
+<section id="scr-battle" class="screen hidden">
+ <div id="field" class="pbox">
+  <div id="eBox" class="infoBox">
+   <div class="ibName"><span id="eName"></span><span id="eLv" class="dim"></span></div>
+   <div class="ibRow"><span class="hpl">HP</span><div class="pbar"><i id="ehp" class="b-hp"></i></div></div>
+   <div class="ibRow"><span class="hpl atk" id="eAtkLbl">ATK</span><div class="pbar thin"><i id="eatk" class="b-atk"></i></div></div>
+  </div>
+  <div id="eArtWrap"><div class="plat"></div><div id="eArt"></div></div>
+  <div id="pArtWrap"><div class="plat"></div><img id="pArt" class="px" alt="マティ号"></div>
+  <div id="pBox" class="infoBox">
+   <div class="ibName"><span>マティ号</span><span id="pLv"></span></div>
+   <div class="ibRow"><span class="hpl en">EN</span><div class="pbar"><i id="pEn" class="b-en"></i></div></div>
+   <div class="ibNum" id="pEnTxt"></div>
+   <div class="ibRow"><span class="hpl exp">EXP</span><div class="pbar thin"><i id="pExp" class="b-exp"></i></div></div>
+  </div>
+  <div id="msgBox"><span id="msg"></span></div>
+ </div>
+ <div id="wordBox" class="pbox"><span id="wTag" class="hidden"></span><div id="wDisp"></div><div id="wKana"></div><div id="wRoma"><span id="rTyped"></span><span id="rNext"></span><span id="rRest"></span></div></div>
+ <div id="bBottom">
+  <div id="stats"><span>COMBO<b id="comboV">0</b></span><span>KPM<b id="kpmV">0</b></span><span>正確<b id="accV">100%</b></span></div>
+  <div id="spWrap"><img id="spNext" class="px" alt=""><div><div>仲間ゲージ</div><div class="pbar"><i id="spBar" class="b-sp"></i></div></div><button id="spBtn" class="sm" disabled>必殺 [Space]</button></div>
+  <div id="partyMini"></div>
+ </div>
+</section>
+
+<style>
+.evBox{width:min(760px,100%);padding:20px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+#evArt{width:120px;height:120px}
+#evText{line-height:1.9;white-space:pre-wrap;font-size:1.08rem}
+#evOpts{display:flex;flex-direction:column;gap:10px;width:min(560px,100%)}
+#evOpts button{text-align:left}
+#evOpts button .k{color:var(--gold);margin-right:8px}
+#evOpts button.ok{border-color:#7dff9e;background:#14523a}#evOpts button.ng{border-color:var(--warn);background:#5a1a2a}
+</style>
+<section id="scr-event" class="screen hidden" style="justify-content:center">
+ <div class="pbox evBox"><h2 id="evTitle"></h2><img id="evArt" class="px" alt=""><div id="evText"></div><div id="evOpts"></div></div>
+</section>
+
+<style>
+.rwBox{width:min(760px,100%);padding:20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.rwBox .gem{width:120px;height:120px;animation:bob 2s steps(4) infinite}
+.rwRows{display:grid;grid-template-columns:1fr auto;gap:6px 18px;font-size:1.05rem}
+.rwRows span:nth-child(even){text-align:right;color:var(--cy)}
+.rs{color:#4a5a80}.rs span{font-size:1.4rem;margin-right:4px}.rs.on{color:var(--ink)}.rs.on span{color:var(--gold)}.rs b{color:var(--warn);font-weight:400}
+#rwRank{font-size:4rem;line-height:1;color:var(--gold);text-shadow:4px 4px 0 #6b3fd1}
+#rwNew{width:min(760px,100%);padding:12px 16px;display:flex;gap:14px;align-items:center}
+#rwNew img{width:72px;height:72px;background:#101848;border:2px solid var(--cy)}
+@media(max-width:600px){.rwBox{grid-template-columns:1fr;justify-items:center}}
+</style>
+<section id="scr-reward" class="screen hidden" style="justify-content:center">
+ <h2 id="rwTitle"></h2>
+ <div class="pbox rwBox"><img id="rwGem" class="gem px" alt="時代のカケラ"><div><div class="rwRows" id="rwRows"></div><div style="display:flex;align-items:center;gap:14px;margin-top:10px"><span>ランク</span><span id="rwRank"></span></div></div></div>
+ <div class="pbox" id="rwStars" style="width:min(760px,100%);padding:10px 16px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center"></div>
+ <div class="pbox hidden" id="rwNew"></div>
+ <button id="rwOk">つぎへ [Enter]</button>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on{background:var(--cy);color:#01050c}
+.dexBody{width:min(900px,100%);padding:14px 16px;min-height:300px}
+.wlist{display:flex;flex-direction:column}
+.wlist div{padding:8px 4px;border-bottom:2px dashed #2a3a6a;line-height:1.6}
+.wlist b{font-weight:400;font-size:1.1rem;color:var(--gold)}
+.wlist .r{color:var(--cy);font-size:.85rem;margin-left:10px}
+.wlist .lock{color:#4a5a80}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mcard{border:2px solid #2a3a6a;padding:10px;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;font-size:.85rem;line-height:1.6}
+.mcard img{width:64px;height:64px;background:#101848}
+.mcard b{font-weight:400;color:var(--gold);font-size:1rem;display:block}
+.mcard.lock img{filter:brightness(0)}
+.labRow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-bottom:2px dashed #2a3a6a}
+.labRow img{width:64px;height:64px;background:#101848;border:2px solid var(--cy)}
+.labRow b{font-weight:400;color:var(--gold)}
+.lvdots{display:flex;gap:3px;margin-top:4px}.lvdots i{width:12px;height:8px;background:#1a2450;display:block}.lvdots i.on{background:var(--cy)}
+.achRow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:2px dashed #2a3a6a}
+.achRow .ck{width:26px;height:26px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;color:#01050c}
+.achRow.done .ck{background:var(--gold);border-color:var(--gold)}
+.achRow.done b{color:var(--gold)}.achRow b{font-weight:400}
+.achRow small{color:var(--dim);display:block}
+</style>
+<section id="scr-dex" class="screen hidden">
+ <div class="toolbar" style="width:min(900px,100%)"><h2>時空図鑑</h2><div class="tabs" id="dexTabs"></div><span class="sp"></span><button class="sm" data-back>◀ もどる</button></div>
+ <div class="tabs" id="dexEras"></div>
+ <div class="pbox dexBody" id="dexBody"></div>
+</section>
+<section id="scr-lab" class="screen hidden">
+ <div class="toolbar" style="width:min(900px,100%)"><h2>マティ号の改造</h2><span class="sp"></span><span class="gold">時の砂 <b id="labSand" style="font-weight:400"></b></span><button class="sm" data-back>◀ もどる</button></div>
+ <div class="pbox dexBody" id="labBody"></div>
+</section>
+<section id="scr-ach" class="screen hidden">
+ <div class="toolbar" style="width:min(900px,100%)"><h2>実績</h2><span class="sp"></span><span id="achCount" class="dim"></span><button class="sm" data-back>◀ もどる</button></div>
+ <div class="pbox dexBody" id="achBody"></div>
+</section>
+</div>
+
+<style>
+#pause{position:fixed;inset:0;z-index:15;background:rgba(1,3,10,.75);display:flex;align-items:center;justify-content:center}
+#pause .pbox{padding:24px;display:flex;flex-direction:column;gap:12px;min-width:280px;text-align:center}
+#ki{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
+</style>
+<div id="pause" class="hidden"><div class="pbox"><h2>一時停止</h2><button id="pzGo">つづける [Esc]</button><button id="pzQuit">研究所へもどる</button></div></div>
+<input id="ki" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="タイピング入力">
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===================== ローマ字エンジン ===================== */
+const KB={},CO={},SMALL='ゃゅょぁぃぅぇぉ';
+"あ a|い i,yi|う u,wu,whu|え e|お o|か ka,ca|き ki|く ku,cu,qu|け ke|こ ko,co|さ sa|し shi,si,ci|す su|せ se,ce|そ so|た ta|ち chi,ti|つ tsu,tu|て te|と to|な na|に ni|ぬ nu|ね ne|の no|は ha|ひ hi|ふ fu,hu|へ he|ほ ho|ま ma|み mi|む mu|め me|も mo|や ya|ゆ yu|よ yo|ら ra|り ri|る ru|れ re|ろ ro|わ wa|を wo|が ga|ぎ gi|ぐ gu|げ ge|ご go|ざ za|じ ji,zi|ず zu|ぜ ze|ぞ zo|だ da|ぢ di|づ du|で de|ど do|ば ba|び bi|ぶ bu|べ be|ぼ bo|ぱ pa|ぴ pi|ぷ pu|ぺ pe|ぽ po|ゔ vu|ぁ xa,la|ぃ xi,li|ぅ xu,lu|ぇ xe,le|ぉ xo,lo|ゃ xya,lya|ゅ xyu,lyu|ょ xyo,lyo|ー -".split('|').forEach(s=>{const[k,v]=s.split(' ');KB[k]=v.split(',')});
+[['き','ky'],['ぎ','gy'],['に','ny'],['ひ','hy'],['び','by'],['ぴ','py'],['み','my'],['り','ry']].forEach(([k,p])=>{CO[k+'ゃ']=[p+'a'];CO[k+'ゅ']=[p+'u'];CO[k+'ょ']=[p+'o']});
+"しゃ sha,sya|しゅ shu,syu|しょ sho,syo|しぇ she,sye|ちゃ cha,tya,cya|ちゅ chu,tyu,cyu|ちょ cho,tyo,cyo|ちぇ che,tye|じゃ ja,zya,jya|じゅ ju,zyu,jyu|じょ jo,zyo,jyo|じぇ je,zye|てぃ thi|でぃ dhi|てゅ thu|でゅ dhu|ふぁ fa|ふぃ fi|ふぇ fe|ふぉ fo|うぃ wi|うぇ we|うぉ who|ゔぁ va|ゔぃ vi|ゔぇ ve|ゔぉ vo|つぁ tsa".split('|').forEach(s=>{const[k,v]=s.split(' ');CO[k]=v.split(',')});
+const toHira=s=>[...s].map(c=>{const n=c.charCodeAt(0);return n>=0x30A1&&n<=0x30F6?String.fromCharCode(n-0x60):c}).join('');
+const tokenize=r=>{const s=[...toHira(r)],t=[];for(let i=0;i<s.length;i++){if(s[i+1]&&SMALL.includes(s[i+1])&&CO[s[i]+s[i+1]]){t.push(s[i]+s[i+1]);i++}else t.push(s[i])}return t};
+const candTok=k=>{if(k.length===2){const o=[...CO[k]];for(const a of KB[k[0]]||[k[0]])for(const b of KB[k[1]]||[k[1]])o.push(a+b);return o}return KB[k]||[k]};
+const cands=(t,i)=>{const k=t[i],nx=t[i+1];
+ if(k==='ん'){const l=['nn','xn'];if(nx&&nx!=='ん'){const nc=nx==='っ'?['x']:candTok(nx);if(nc.every(c=>!/^[aiueony]/.test(c)))l.unshift('n')}return l}
+ if(k==='っ'){const l=[];if(nx&&nx!=='っ'&&nx!=='ん'){for(const c of candTok(nx))if(/^[a-z]/.test(c)&&!/^[aiueon]/.test(c)&&!l.includes(c[0]))l.push(c[0])}return[...l,'xtu','ltu','xtsu','ltsu']}
+ return candTok(k)};
+class Typer{constructor(r){this.r=r;this.t=tokenize(r);this.i=0;this.buf='';this.typed=''}
+ key(ch){if(this.i>=this.t.length)return'miss';const c=cands(this.t,this.i),nb=this.buf+ch;
+  if(c.some(x=>x.startsWith(nb))){this.buf=nb;this.typed+=ch;if(c.includes(nb)&&!c.some(x=>x!==nb&&x.startsWith(nb))){this.i++;this.buf=''}return this.i>=this.t.length?'done':'ok'}
+  if(this.buf&&c.includes(this.buf)){this.i++;this.buf='';return this.key(ch)}return'miss'}
+ rest(){let s='';if(this.i<this.t.length){const c=cands(this.t,this.i).find(x=>x.startsWith(this.buf))||'';s+=c.slice(this.buf.length)}for(let j=this.i+1;j<this.t.length;j++)s+=cands(this.t,j)[0];return s}
+ doneChars(){let n=0;for(let j=0;j<this.i;j++)n+=this.t[j].length;return n}}
+
+/* ===================== ドット絵 ===================== */
+function asciiURL(rows,colors){const w=Math.max(...rows.map(r=>r.length)),h=rows.length,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(colors[ch]){x.fillStyle=colors[ch];x.fillRect(i,j,1,1)}}));return c.toDataURL()}
+const flipRows=rows=>{const w=Math.max(...rows.map(r=>r.length));return rows.map(r=>[...r.padEnd(w,'.')].reverse().join(''))};
+/* 前作と同じマティ号 */
+const SUB_ART=["...........ooo..........","..........oyyyo.........",".........oyyyyyo........","....oooooooyyyyoooooo...","...oyyyyyyyyyyyyyyyyyo..","..oyybbyyybbyyybbyyyyyoP","Loyybwyyybwyyybwyyyyyyop","..oyybbyyybbyyybbyyyyyoP","...oddddddddddddddddddo.","....oddddddddddddddddo..",".....oooooooooooooooo..."];
+const SUB_COL={o:'#05070c',y:'#f2c230',d:'#b07a10',b:'#1d4f8a',w:'#9fe8ff',P:'#8a8f96',p:'#c9ced4',L:'#fff6a8'};
+const RIVAL_SUB_COL={o:'#05070c',y:'#2a2f3a',d:'#15181f',b:'#ff4d5e',w:'#ffb0b8',P:'#8a8f96',p:'#c9ced4',L:'#ff6b6b',c:'#ff4d5e',t:'#ffb0b8',k:'#ff4d5e'};
+/* タイムドライブ版：真ん中の窓を時計に、うしろに時空リング */
+const RING=["....","....",".cc.","c..c","c..c","c..c","c..c","c..c",".cc.","....","...."];
+const TSUB_ART=SUB_ART.map((r,j)=>{let s=r;if(j===5||j===7)s=s.slice(0,9)+'tt'+s.slice(11);if(j===6)s=s.slice(0,9)+'tk'+s.slice(11);return s+RING[j]});
+const TSUB_COL={...SUB_COL,c:'#7fe9ff',t:'#fff6d8',k:'#d03030'};
+/* 前作と同じキャラクター */
+const MATI_ART=["....hhhhhhh.....","..hhhhhhhhhhh...",".hhhhhhhhhhhhh..",".hhsssssssssh...","hhsssssssssssh..","hhgggggsgggggh..","hsgwbgsssgwbgs..","hsgggggsgggggs..",".sssssssnsssss..",".ssssssssssss...","..sssmmmmmsss...","...sssssssss....","..cccccTccccc...",".ccccccTcccccc..","cccccccTTccccccc","cccccccTTccccccc"];
+const MATI_COL={h:'#e8eef4',s:'#f0c8a0',g:'#2a2a35',w:'#cfefff',b:'#2a3a5a',n:'#d8a880',m:'#a04848',c:'#dfe9f0',T:'#3a7bd5'};
+const CROW_ART=["..k.kkk.k.......",".kkkkkkkkkk.....","kkkkkkkkkkkk....","kkGGGGGGGGkk....","kGgwGGGGgwGk....","kssssssssssk....","kssssssssssk....",".sbbsssbbss.....",".sssssssssss....",".ssssssnssss....","..sssmmmsss.....","...sssssss......","..rrrrrrrrr.....",".rrrrrrrrrrr....","ddddddddddddddd.","ddddddddddddddd."];
+const CROW_COL={k:'#1a1a24',G:'#5a4a2a',g:'#7fe9ff',w:'#ffffff',s:'#e8b890',b:'#201010',n:'#c89870',m:'#803030',r:'#d03030',d:'#2a2a3a'};
+const KRONOS_ART=["......kkkk......","....kkppppkk....","...kppppppppk...","..kppkkkkkkppk..","..kpkkkkkkkkpk..",".kpkkykkkkykkpk.",".kpkkkkkkkkkkpk.",".kppkkkkkkkkppk.","..kppkkkkkkppk..","..kpppggggpppk..",".kpppppssppppppk","kppppppggpppppk.","kpppppgssgppppk.","kppppggggggpppk.","kpppppppppppppk.","kkkkkkkkkkkkkkk."];
+const KRONOS_COL={k:'#12061f',p:'#4a1f80',y:'#ffd84a',g:'#c9a227',s:'#9fe8ff'};
+
+const ART={
+ bug:["...y........y...","....k......k....",".....k....k.....","....bbbbbbbb....","..bkkbbbbbbkkb..",".bbwwwbbbbwwwbb.",".bbwkkbbbbwkkbb.","bbbbbbbbbbbbbbbb","bbbbffffffffbbbb","bbbfffffhffffbbb","dbbfffffhhhffbbd","dbbffffffffffbbd",".ddbffffffffbdd.","..dddbbbbbbddd..",".k..k..kk..k..k.","k..k..k..k..k..k"],
+ raptor:["..gggg..........",".gggggg.........","gwkggggg........","gggggggg........","wgwgggggg.......","..yyggggggg.....","....yggggggg....","....yygggggggg..","....yyggggggggg.",".....yyggggggdgg",".....rgggggg..dg","......ggddgg....","......gd..gd....","......gd..gd....",".....rr..rr....."],
+ trex:["....gggggg..........","..gggggggggg........",".ggkwgggggggg.......",".gggggggggggg.......","gggggggggggggg......","wgwgwgwgggggggg.....",".ggggggggggggggg....","......ggggggggggg...","....rg.ggyyyggggg...",".....g.gyyyyygggggg.","......ggyyyyyggggggg",".......gyyyyggg..ggg",".......ggggggg....gg","........gg..gg......","........gg..gg......",".......ggg.ggg......","......rrr.rrr......."],
+ boar:["................","....dd.d.d......","..bbbbbbbbbb....",".bkbbbbbbbbbbb..","wbbbbbbbbbbbbbb.","pwbbbbbbbbbbbbbd","ppbbbbbbbbbbbbb.",".bbbbbbbbbbbbb..","..bbbbbbbbbbbb..","..bb.bb..bb.bb..","..kk.kk..kk.kk.."],
+ dogu:[".....cccccc.....","...cccccccccc...","..cccccccccccc..",".cceeeeccceeeecc",".cekkkeccekkkec.",".cceeeeccceeeecc","..cccccmmccccc..","...cccccccccc...","..dcccccccccccd.",".ddcclllllllccdd","ddcccccccccccccd","dd.ccllllllcc.dd","...cccccccccc...","...ccc....ccc...","..cccc....cccc..","..dddd....dddd.."],
+ onibi:[".......f........","......ff........",".....fff....f...","....ffffff.ff...","...ffffffffff...","..ffllllllfff...","..fllllllllff...",".fllwwllwwllff..",".fllkwllkwllff..",".flllllllllllf..",".fllllkkkllllf..","..fllllllllff...","...ffllllff.....","....ffffff......"],
+ oni:["..y..........y..","..yy........yy..","...yrrrrrrrry...","..rrrrrrrrrrrr..",".rrkkrrrrrrkkrr.",".rrwkrrrrrrwkrr.",".rrrrrrnnrrrrrr.",".rrwrrrrrrrrwrr.","..rrrkkkkkkrrr..","...rrrrrrrrrr...",".ttrrrrrrrrrrtt.","ttrrrtktktktrrtt","rr.ttktktktktt.r","...rr......rr...","...rr......rr...","..rrr......rrr.."],
+ ninja:["....kkkkkk......","...kkkkkkkk.....","..kkkkkkkkkk....","..kwwkkkwwkk....","..kkkkkkkkkk.rr.","...kkkkkkkkrrr..","..rrrrrrrrrr....",".kkkkkkkkkkkk...","kk.kkkkkkkk.kk..","k..kkkkkkkk..mm.","...kkkkkkkk.....","...kkk..kkk.....","...kk....kk.....","..kkk....kkk...."],
+ yoroi:[".....y....y.....","......y..y......",".....aaaaaa.....","...aaaaaaaaaa...","..aammmmmmmmaa..","...mwkmmmmwkm...","...mmmmmmmmmm...","..rrrrrrrrrrrr..",".rrbrrbrrbrrbrr.","aarrrrrrrrrrrraa","aarbrrbrrbrrbraa","..rrrrrrrrrrrr..","..aaaa....aaaa..","..aaa......aaa..",".aaaa......aaaa."],
+ chochin:["......kkkk......",".....rrrrrr.....","....rrrrrrrr....","...rrrrrrrrrr...","..rllllllllllr..","..rrwwrrrrwwrr..","..rrkwrrrrkwrr..","..rllllllllllr..","..rrrrnnnnrrrr..","..rrrnppppnrrr..","..rlllllpplllr..","...rrrrrrrrrr...","....rrrrrrrr....",".....rrrrrr.....","......kkkk......"],
+ karakuri:["....kkkkkkkk....","...kkkkkkkkkk...","...kwwwwwwwwk...","...wwkwwwwkww...","...wwwwwwwwww...","....wwwrrwww....","....oooooooo....","..ooooyoyoyooo..",".oooooooooooooo.",".ttttooooooo....","..ggg.oooooo.ggg",".g.g.oooooooo.g.","..ggg.oooooo.ggg",".....bbbbbbbb...",".....b.b..b.b...","....bbbbbbbbbb.."],
+ drone:["................","pppp........pppp","..k..........k..","..kkkkkkkkkkkk..",".....mmmmmm.....","....mmmmmmmm....","...mmcccccmmm...","...mmcrrrcmmm...","...mmcccccmmm...","....mmmmmmmm....",".....mmmmmm.....","......k..k......",".....kk..kk....."],
+ kronos:KRONOS_ART,
+ inago:["l...............",".l..............","..gg............",".gkgggggggggg...","ggggggggggggggd.",".gyyygggggggddd.","..yy..d....dd.dd","....d..d..d..d.d","...d....d.d...d.","..d.........d..."],
+ dotaku:[".....bbbbbb.....","....b.bbbb.b....",".....bbbbbb.....","....bbbbbbbb....","...bbyybbyybb...","...bbkybbkybb...","..bbbbbbbbbbbb..","..bllllllllllb..","..bbbbbbbbbbbb..",".bblbblbblbblbb.",".bbbbbbbbbbbbbb.","bbllllllllllllbb","bbbbbbbbbbbbbbbb","dddddddddddddddd",".dd..........dd.","ddd..........ddd"],
+ gasu:[".....kkkkk......","....kkkkkkk.....","....kyyyyyk.....","....ykwykwy.....","....yyyyyyy.....","....yyrrryy.....","....kyyyyyk.....",".....kkkkk......","......kkk.......","......kkk.......",".....gkkkg......","....ggkkkgg.....","...gggkkkggg....","..gggg.k.gggg...","...gg.....gg...."],
+ kikansha:["...ww...............","..wwww..............","...ww.kk............","......kk......kkkkk.","......kk......kyyyk.","..kkkkkkkkkkkkkkkkk.",".kwkwkkkkkkkkkkkkkk.","kyykkkkkkkkkkkkkkkk.","kkkkrrrrrrrrrrrrrrr.","kkkkkkkkkkkkkkkkkkk.",".rrrr.rrrr.rrrr.rrr.",".rkkr.rkkr.rkkr.rkr.",".rrrr.rrrr.rrrr.rrr."],
+ chun:["............","......bbb...",".....bbkbb..","....bbbbbby.","...bwwwwbb..","..bbwwwwwb..",".bbbbwwwwb..","bb..bbbbb...",".....y.y...."],
+ poppo:["............","......ggg...",".....ggkgg..",".....ggggy..","....pppgg...","..ggggpggg..",".gggggggg...","ggg.gggg....",".....r.r...."],
+ rival:SUB_ART,
+ tops:["............","..oo........",".oooo...w....","ooggoo.ww....","oggggggggg...",".ggggggkgwg..",".ggggggggggw.",".gggggggggg..",".gyyyyyggg...","..gg..gg.....","..gg..gg....."],
+ shiba:["............",".........b..","........bbb.","..t.....bkbw","..t....bbbbb","...bbbbbbbn.","..bbbbbbbb..","..bbwwwwbb..","..b.b..b.b..","..b.b..b.b.."],
+ mike:["............","..b.....b...","..bb...bb...","..owwwwbbb..","..wkwwwkbw..","..wwwpwwww..","...wwwwww...","..bwwwwwob..",".wbwwwwoob..","..ww..ww....","........bb.."],
+ hayate:["....kkkk....","...kkkkkk...","...kwkkwk.rr","...kkkkkkrr.","..rrrrrrr...",".kkkkkkkkk..","k.kkkkkkk.k.","..kkkkkkk...","..kk...kk...",".kkk...kkk.."],
+ genta:["..hhhh......",".hhhhhh.....",".ssksss.....","..ssss..y...",".bbbbbb.y...","bsbbbbsbyyy.","..bbbb..yyy.","..ssss......",".ss..ss.....","ss....ss...."],
+ pochi:["............","........mm..",".......mcmm.","..a....mmmmr","..m.mmmmmm..","...mmmmmmm..","...mmyymmm..","...m.m..m.m.","...a.a..a.a."],
+ gem:["....w....","...wcw...","..wccdw..",".wcccddw.","wccccdddw",".wcccddw.","..wccdw..","...wcw...","....w...."],
+ chest:["..........","..yyyyyy..",".ybbbbbby.","ybbbbbbbby","yyyyKyyyyy","ybbbkkbbby","ybbbbbbbby","yyyyyyyyyy"],
+ rest:["....f.....","...fff....","..ffoff...","..foooff..","...fooff..","..bbbbbb..",".bkbbkbbb.","bbbbbbbbbb"],
+ quiz:["..wwwwww..",".ww....ww.",".......ww.","......ww..","....ww....","....ww....","..........","....ww....","....ww...."]
+};
+const ARTCOL={
+ raptor:{g:'#6aa83a',d:'#3c6a20',w:'#ffffff',k:'#05070c',y:'#e8d48a',r:'#d03030'},
+ trex:{g:'#7a4a8a',w:'#fff6d8',k:'#05070c',y:'#c9a0c8',r:'#ffd84a'},
+ boar:{b:'#7a4a2a',d:'#3a2010',k:'#05070c',w:'#fff6d8',p:'#e89a9a'},
+ dogu:{c:'#c8834a',d:'#8a5530',e:'#6b3a1e',k:'#2a1608',m:'#4a2410',l:'#f0b880'},
+ onibi:{f:'#3a7bff',l:'#9fe8ff',w:'#ffffff',k:'#0a1a5a'},
+ oni:{y:'#fff6d8',r:'#d0303a',k:'#2a0810',w:'#ffffff',n:'#801820',t:'#ffd84a'},
+ ninja:{k:'#2b2b4a',w:'#ffffff',r:'#d03030',m:'#c9ced4'},
+ yoroi:{y:'#ffd84a',a:'#2a2a3a',m:'#6a1a2a',w:'#ffffff',k:'#05070c',r:'#c0303a',b:'#ffd84a'},
+ chochin:{k:'#2a1a1a',r:'#e8403a',l:'#ff9a5a',w:'#ffffff',n:'#3a0a0a',p:'#ff8ab0'},
+ karakuri:{k:'#1a1a24',w:'#fff6e8',r:'#d03030',o:'#e8802a',y:'#ffd84a',t:'#8a6a3a',g:'#c9a227',b:'#6a4a2a'},
+ drone:{p:'#c9ced4',k:'#3a4258',m:'#8a96b0',c:'#7fe9ff',r:'#ff4d5e'},
+ kronos:KRONOS_COL,rival:RIVAL_SUB_COL,
+ inago:{g:'#9acd32',d:'#5a7a1a',k:'#05070c',y:'#e8e080',l:'#5a7a1a'},
+ dotaku:{b:'#4aa08a',l:'#7fd8c0',d:'#2a6a5a',y:'#ffd84a',k:'#05070c'},
+ gasu:{k:'#20202a',y:'#ffe07a',w:'#ffffff',r:'#d03030',g:'#c8d8ff'},
+ kikansha:{k:'#22222e',y:'#ffd84a',r:'#c0303a',w:'#e8e8f0'},
+ chun:{b:'#8a5a3a',w:'#f0e0c8',k:'#05070c',y:'#e8a040'},
+ poppo:{g:'#8a96b0',k:'#05070c',y:'#e8a040',p:'#7ab88a',r:'#e05050'},
+ tops:{o:'#e07a2a',g:'#7cc05a',w:'#f4f0e0',k:'#05070c',y:'#e8e0a0'},
+ shiba:{b:'#d89a4a',w:'#f8eedc',k:'#222222',n:'#222222',t:'#d89a4a'},
+ mike:{b:'#2a2a2a',o:'#e8902a',w:'#fffaf0',k:'#1a6a3a',p:'#ff9ab0'},
+ hayate:{k:'#2b2b4a',w:'#ffffff',r:'#d03030'},
+ genta:{h:'#1a1a1a',s:'#f0c8a0',k:'#1a1a1a',b:'#2a5aa8',y:'#c89a5a'},
+ pochi:{m:'#b8c4d8',c:'#7fe9ff',r:'#ff4d5e',y:'#ffd84a',a:'#4a5a78'},
+ chest:{y:'#ffd84a',b:'#8a4a1a',k:'#05070c',K:'#05070c'},
+ rest:{f:'#ff8a2a',o:'#ffd84a',b:'#6a4a2a',k:'#3a2410'},
+ quiz:{w:'#7fe9ff'}
+};
+const BUG_COL={y:'#ffd84a',k:'#05070c',w:'#ffffff',f:'#fff6d8',h:'#d03030'};
+const IMG={};
+const img=(id,col,flip)=>{const k=id+(col?JSON.stringify(col):'')+(flip?'f':'');if(!IMG[k]){const rows=ART[id]||id;IMG[k]=asciiURL(flip?flipRows(rows):rows,col||ARTCOL[id]||{})}return IMG[k]};
+const gemImg=c=>img('gem',{w:'#ffffff',c:c[0],d:c[1]});
+const MATI_URL=()=>img(MATI_ART,MATI_COL),CROW_URL=()=>img(CROW_ART,CROW_COL),KRONOS_URL=()=>img(KRONOS_ART,KRONOS_COL);
+
+/* ===================== データ ===================== */
+const M='マティ博士',C='クロウ',K='クロノス';
+const FACE={[M]:MATI_URL,[C]:CROW_URL,[K]:KRONOS_URL};
+const W_=(w,r,m)=>({w,r,m});
+const ERAS=[
+{key:'dino',name:'恐竜時代',en:'CRETACEOUS',year:'約6600万年前',bug:['#3fae5a','#1f6a30'],gem:['#ff9d5c','#c0501a'],plat:'#8a7a4a',enemies:['bug','raptor'],boss:'trex',comp:'tops',stages:['シダの森','火山のふもと','大草原','ジクウザウルスの巣'],
+ words:[W_('恐竜','きょうりゅう','約2億3000万年前にあらわれ、1億6000万年以上も地上でさかえた、は虫類のなかま。'),W_('化石','かせき','大昔の生き物のほねや足あとが、石の中に残ったもの。'),W_('ティラノサウルス','ティラノサウルス','白亜紀の終わりごろ、北アメリカにいた大きな肉食恐竜。'),W_('トリケラトプス','トリケラトプス','3本のツノと、大きなえりかざりを持つ草食恐竜。'),W_('プテラノドン','プテラノドン','空を飛んだ「翼竜」のなかま。じつは恐竜ではない。'),W_('アンモナイト','アンモナイト','うずまきのからを持つ海の生き物。恐竜と同じころに絶滅した。'),W_('隕石','いんせき','宇宙から落ちてきた石。巨大な隕石の衝突が、恐竜絶滅の大きな原因とされる。'),W_('火山','かざん','地下のマグマが外にふき出してできた山。'),W_('卵','たまご','恐竜は卵を産んでいた。巣や卵の化石も見つかっている。'),W_('白亜紀','はくあき','恐竜時代の最後の時代。約1億4500万年前から6600万年前まで。'),W_('草食恐竜','そうしょくきょうりゅう','植物を食べる恐竜。大きな体で、むれでくらすものも多かった。'),W_('フタバスズキリュウ','フタバスズキリュウ','福島県で見つかった首長竜。海にすんでいた、は虫類のなかま。')],
+ boss_w:[W_('地球の歴史','ちきゅうのれきし','地球ができたのは約46億年前。恐竜の時代は、その中のほんの一部なんだ。'),W_('隕石の衝突','いんせきのしょうとつ','約6600万年前、メキシコのユカタン半島あたりに巨大な隕石が落ちたと考えられている。'),W_('鳥は恐竜の子孫','とりはきょうりゅうのしそん','鳥は、小型の肉食恐竜から進化したと考えられている。'),W_('化石は大昔の手紙','かせきはおおむかしのてがみ','化石を調べると、何千万年も前の生き物のくらしがわかる。')],
+ quiz:[{q:'恐竜がいなくなった大きな原因と考えられているのは？',a:['巨大な隕石の衝突','何年もつづいた大雨','人間による狩り'],e:'約6600万年前、巨大な隕石がぶつかって、地球の環境が大きく変わったと考えられているよ。'},{q:'プテラノドンは何のなかま？',a:['翼竜','恐竜','鳥'],e:'プテラノドンは「翼竜」。恐竜と近いけれど、べつのグループなんだ。'},{q:'恐竜の子孫と考えられている生き物は？',a:['鳥','ヘビ','カエル'],e:'鳥は、小型の肉食恐竜から進化したと考えられているよ。'},{q:'福島県で見つかった首長竜の名前は？',a:['フタバスズキリュウ','ティラノサウルス','トリケラトプス'],e:'フタバスズキリュウは、高校生が化石を見つけたことでも有名なんだ。'},{q:'恐竜の赤ちゃんは、何から生まれた？',a:['卵','木の実','石'],e:'恐竜は卵を産んだ。巣のあとや、卵をあたためる姿の化石も見つかっているよ。'}],
+ intro:[[M,'ここは約6600万年前、白亜紀の終わりごろ。見て、あの大きな影！ 本物の恐竜だよ！'],[M,'恐竜は約2億3000万年前にあらわれて、1億6000万年以上も地上でさかえていたんだ。'],[M,'ジクウ虫のせいで、恐竜たちもきょうぼうになっている。気をつけて進もう！']],
+ bossIntro:[[M,'地面がゆれている……！ ジクウザウルスだ！ 体の中で、時計がものすごい速さで回っているよ！']],
+ outro:[[M,'やった！ 「恐竜時代のカケラ」を取りもどしたよ！'],[M,'この時代のすぐあと、巨大な隕石で恐竜はいなくなってしまう。でも子孫は鳥になって、今も空を飛んでいるんだ。'],['','トリケラトプスの赤ちゃん「チビトプス」がついてきた！ 仲間になった！']]},
+{key:'jomon',name:'縄文時代',en:'JOMON',year:'約5000年前',bug:['#b0703a','#6a3a18'],gem:['#e8b880','#8a5530'],plat:'#7a5a33',enemies:['bug','boar'],boss:'dogu',comp:'shiba',stages:['どんぐりの森','貝塚の浜','竪穴のむら','三内丸山'],
+ words:[W_('縄文土器','じょうもんどき','なわを転がしたもようがある土器。にたきに使った。'),W_('竪穴住居','たてあなじゅうきょ','地面をほって柱を立て、屋根をかぶせた家。'),W_('貝塚','かいづか','食べた貝のからなどをすてた場所。むかしのくらしがわかる。'),W_('土偶','どぐう','土で作った人形。いのりに使われたと考えられている。'),W_('弓矢','ゆみや','シカやイノシシなどの動物をとるのに使った道具。'),W_('どんぐり','どんぐり','木の実。アクをぬいて、食べものにしていた。'),W_('黒曜石','こくようせき','われるとするどくなる石。矢の先やナイフにした。'),W_('丸木舟','まるきぶね','大きな木の幹をくりぬいて作った舟。'),W_('石器','せっき','石を打ちかいたり、みがいたりして作った道具。'),W_('犬','いぬ','縄文の人は犬をかい、狩りの仲間にしていたと考えられている。'),W_('漆','うるし','木からとれる液。器にぬるとじょうぶでつやが出る。縄文時代から使われていた。'),W_('栗','くり','三内丸山遺跡では、クリの木を育てていたと考えられている。')],
+ boss_w:[W_('縄文時代','じょうもんじだい','1万年以上もつづいた、とても長い時代。'),W_('狩りと漁と採集','かりとりょうとさいしゅう','動物をとり、魚をとり、木の実を集めて、くらしていた。'),W_('三内丸山遺跡','さんないまるやまいせき','青森県にある、大きな縄文時代のむらのあと。'),W_('一万年つづいた時代','いちまんねんつづいたじだい','縄文時代は、いまから約1万6000年前ごろに始まったと考えられている。')],
+ quiz:[{q:'縄文土器のもようは、何を使ってつけた？',a:['なわ','筆','葉っぱ'],e:'なわを土器の表面で転がして、もようをつけたんだ。だから「縄文」というんだよ。'},{q:'食べた貝のからなどをすてた場所は？',a:['貝塚','古墳','天守閣'],e:'貝塚からは、貝のほかに動物のほねや道具も見つかるんだ。'},{q:'大きな縄文のむら「三内丸山遺跡」がある県は？',a:['青森県','沖縄県','東京都'],e:'三内丸山遺跡は青森県にある、日本でも有数の大きな縄文時代の遺跡だよ。'},{q:'縄文時代の人がかって、狩りの仲間にしていた動物は？',a:['犬','馬','牛'],e:'ていねいにうめられた犬のほねも見つかっているんだ。'},{q:'地面をほって柱を立て、屋根をかぶせた家は？',a:['竪穴住居','寝殿造','天守閣'],e:'竪穴住居は、夏はすずしく冬はあたたかい、くふうされた家なんだ。'}],
+ intro:[[M,'ここは約5000年前、縄文時代の日本だ。森や海のめぐみで、人びとはくらしていたんだ。'],[M,'縄文時代は1万年以上もつづいた、とても長い時代なんだよ。'],[M,'おや、イノシシの様子がおかしい……。ジクウ虫のしわざだね！']],
+ bossIntro:[[M,'あれは土偶……？ いや、土偶にジクウ虫が取りついた「ドグウガー」だ！']],
+ outro:[[M,'「縄文時代のカケラ」、ゲットだ！'],[M,'土器の発明で、食べものをにたきできるようになった。料理の歴史は、ここから始まったともいえるね。'],['','むらの犬「シバ」がしっぽをふっている！ 仲間になった！']]},
+{key:'yayoi',name:'弥生時代',en:'YAYOI',year:'約2000年前',bug:['#c8a040','#7a5a1a'],gem:['#f0d870','#a08020'],plat:'#8a7a3a',enemies:['bug','inago'],boss:'dotaku',comp:'chun',stages:['水田','高床倉庫','環濠のむら','吉野ヶ里'],
+ words:[W_('稲作','いなさく','大陸から伝わった米づくり。むらの人が協力して田をつくった。'),W_('高床倉庫','たかゆかそうこ','米をたくわえた倉庫。床を高くしてネズミや湿気をふせいだ。'),W_('弥生土器','やよいどき','うすくてかたい土器。東京の弥生町で最初に見つかった。'),W_('銅鐸','どうたく','青銅でできた、かねのような道具。まつりに使われたと考えられている。'),W_('石包丁','いしぼうちょう','稲の穂をかりとるのに使った石の道具。'),W_('田げた','たげた','田んぼにしずまないように、足にはいた板のはきもの。'),W_('環濠集落','かんごうしゅうらく','まわりをほりでかこんだ、守りのかたいむら。'),W_('金属器','きんぞくき','青銅器や鉄器のこと。弥生時代に大陸から伝わった。'),W_('吉野ヶ里遺跡','よしのがりいせき','佐賀県にある、ほりでかこまれた大きなむらのあと。'),W_('くに','くに','むらどうしがまとまって、小さな「くに」ができていった。'),W_('邪馬台国','やまたいこく','卑弥呼がおさめていたとされる国。'),W_('卑弥呼','ひみこ','邪馬台国の女王。中国の歴史書に記録が残っている。')],
+ boss_w:[W_('米づくりの始まり','こめづくりのはじまり','米は長くたくわえられるので、むらの人口がふえていった。'),W_('青銅器と鉄器','せいどうきとてっき','青銅器はまつりに、鉄器は農具や武器に使われた。'),W_('邪馬台国の女王','やまたいこくのじょおう','卑弥呼は、まじないで国をおさめたと記録されている。'),W_('魏志倭人伝','ぎしわじんでん','昔の日本のようすが書かれた、中国の歴史書の一部。')],
+ quiz:[{q:'弥生時代に大陸から伝わった、米づくりのことを何という？',a:['稲作','狩り','漁'],e:'稲作が広まると、人びとは田んぼの近くに定住するようになったんだ。'},{q:'米をたくわえた、床の高い倉庫は？',a:['高床倉庫','竪穴住居','天守閣'],e:'床を高くすると、ネズミや湿気から米を守れるんだ。'},{q:'吉野ヶ里遺跡がある県は？',a:['佐賀県','青森県','北海道'],e:'吉野ヶ里遺跡は佐賀県。ほりや物見やぐらのあとが見つかっているよ。'},{q:'稲の穂をかりとるのに使った道具は？',a:['石包丁','鉄砲','土偶'],e:'石包丁で、実った穂だけをつみとっていたんだ。'},{q:'邪馬台国をおさめていた女王は？',a:['卑弥呼','紫式部','清少納言'],e:'卑弥呼のことは、中国の歴史書「魏志倭人伝」に書かれているよ。'}],
+ intro:[[M,'ここは約2000年前、弥生時代。大陸から米づくりが伝わって、田んぼが広がっているね。'],[M,'米をたくわえられるようになると、むらは大きくなり、やがて「くに」が生まれていったんだ。'],[M,'……田んぼの上を、ジクウイナゴのむれが飛んでいる！ 稲を守ろう！']],
+ bossIntro:[[M,'銅鐸が動き出した！ 「ドウタクゴーレム」だ！ 銅鐸は、まつりで鳴らしたと考えられている青銅の道具なんだ。']],
+ outro:[[M,'「弥生時代のカケラ」を取りもどした！'],[M,'米づくりは、今の日本の食卓にもつながっている。2000年以上の歴史があるんだね。'],['','田んぼのスズメ「チュン」がマティ号の上にとまった！ 仲間になった！']]},
+{key:'heian',name:'平安時代',en:'HEIAN',year:'西暦1000年ごろ',bug:['#c2185b','#6a0a30'],gem:['#f4a6c6','#a0386a'],plat:'#5a3a6a',enemies:['bug','onibi'],boss:'oni',comp:'mike',stages:['朱雀大路','寝殿造のやしき','鬼の門','平安京の夜'],
+ words:[W_('平安京','へいあんきょう','794年にできた都。いまの京都市にあった。'),W_('貴族','きぞく','朝廷で政治をおこなった、身分の高い人たち。'),W_('ひらがな','ひらがな','漢字をくずして生まれた、日本の文字。'),W_('カタカナ','カタカナ','漢字の一部を取って作られた文字。'),W_('十二単','じゅうにひとえ','貴族の女性が着た、着物を何まいも重ねた服。'),W_('寝殿造','しんでんづくり','貴族のやしきのつくり。庭に大きな池があった。'),W_('和歌','わか','五・七・五・七・七の31音でつくる歌。'),W_('源氏物語','げんじものがたり','紫式部が書いた、光源氏が主人公の長い物語。'),W_('枕草子','まくらのそうし','清少納言が書いた、季節やくらしについての随筆。'),W_('藤原道長','ふじわらのみちなが','娘を天皇のきさきにして、大きな力を持った貴族。'),W_('牛車','ぎっしゃ','牛が引く車。貴族の乗り物だった。'),W_('蹴鞠','けまり','まりを地面に落とさないように、けり合う貴族の遊び。')],
+ boss_w:[W_('紫式部','むらさきしきぶ','『源氏物語』の作者。宮中につかえた女性。'),W_('清少納言','せいしょうなごん','『枕草子』の作者。「春はあけぼの」で始まる。'),W_('鳴くよウグイス平安京','なくようぐいすへいあんきょう','794年に平安京ができたことのおぼえ方。'),W_('五七五七七の和歌','ごしちごしちしちのわか','和歌は全部で31音。百人一首も和歌なんだ。')],
+ quiz:[{q:'平安京ができた年は？',a:['794年','1192年','1603年'],e:'「鳴くよ（794）ウグイス平安京」とおぼえよう！'},{q:'『源氏物語』を書いたのは？',a:['紫式部','清少納言','小野小町'],e:'紫式部が書いた。清少納言は『枕草子』の作者だよ。'},{q:'和歌は全部で何音？',a:['31音','17音','50音'],e:'五・七・五・七・七で31音。17音は俳句だね。'},{q:'漢字の一部を取って作られた文字は？',a:['カタカナ','ひらがな','ローマ字'],e:'カタカナは漢字の一部、ひらがなは漢字をくずして生まれたんだ。'},{q:'貴族が乗った、牛が引く車は？',a:['牛車','人力車','馬車'],e:'牛車は「ぎっしゃ」と読むよ。ゆっくり進む、はなやかな乗り物だった。'}],
+ intro:[[M,'ここは西暦1000年ごろ、平安時代の都・平安京。いまの京都だよ。'],[M,'貴族たちが和歌をよみ、物語を楽しんだ、はなやかな時代なんだ。'],['','そのとき、マティ号の通信機がけたたましく鳴った。'],[C,'よう、マティ号の探検家。ひさしぶりだな。'],[C,'俺のブラックフィン号も、タイムマシンに改造させてもらったぜ。カケラ集めの一番乗りは、この俺だ！'],[M,'クロウ！ ……やれやれ、また騒がしいライバルの登場だね。探検中に勝負をいどんでくるかもしれないよ。']],
+ bossIntro:[[M,'都をあらす鬼、ヤミオニマル！ 平安時代の人は、わざわいを鬼のせいだと考えることもあったんだ。']],
+ outro:[[M,'「平安時代のカケラ」を取りもどした！'],[M,'キミがふだん使っている「ひらがな」も、この時代に広まったんだ。ことばの歴史って面白いね。'],['','貴族のやしきのねこ「ミケ」がすりよってきた！ 仲間になった！']]},
+{key:'sengoku',name:'戦国時代',en:'SENGOKU',year:'西暦1560年ごろ',bug:['#546e7a','#263238'],gem:['#ffcf6b','#c0501a'],plat:'#5a4030',enemies:['bug','ninja'],boss:'yoroi',comp:'hayate',stages:['城下町','鉄砲の里','山城','天守閣'],
+ words:[W_('鉄砲','てっぽう','1543年ごろ種子島に伝わったとされる鉄の銃。戦い方を大きく変えた。'),W_('種子島','たねがしま','鹿児島県の島。ポルトガル人が鉄砲を伝えた場所とされる。'),W_('天守閣','てんしゅかく','お城のいちばん高い建物。遠くまで見わたせる。'),W_('武将','ぶしょう','兵をひきいて戦った、武士のリーダー。'),W_('織田信長','おだのぶなが','鉄砲を上手に使い、天下統一をめざした武将。'),W_('楽市楽座','らくいちらくざ','だれでも自由に商売ができるようにした決まり。'),W_('豊臣秀吉','とよとみひでよし','信長のあとをつぎ、天下統一をなしとげた武将。'),W_('刀狩','かたながり','秀吉が、農民から刀などの武器を取り上げたこと。'),W_('城下町','じょうかまち','お城のまわりに広がった町。'),W_('茶の湯','ちゃのゆ','お茶で客をもてなす文化。千利休が大成した。'),W_('兜','かぶと','戦いで頭を守るための武具。'),W_('南蛮貿易','なんばんぼうえき','ポルトガルやスペインとの貿易。鉄砲やカステラも伝わった。')],
+ boss_w:[W_('天下統一','てんかとういつ','国じゅうを一つにまとめること。'),W_('徳川家康','とくがわいえやす','関ヶ原の戦いに勝ち、江戸幕府を開いた武将。'),W_('関ヶ原の戦い','せきがはらのたたかい','1600年、天下分け目の大きな戦い。'),W_('鉄砲伝来','てっぽうでんらい','1543年ごろ、種子島に鉄砲が伝わったできごと。')],
+ quiz:[{q:'鉄砲が伝わったとされる島は？',a:['種子島','佐渡島','淡路島'],e:'1543年ごろ、鹿児島県の種子島に伝わったとされているよ。'},{q:'天下統一をなしとげたのは？',a:['豊臣秀吉','紫式部','伊能忠敬'],e:'織田信長のあとをついだ豊臣秀吉が、天下統一をなしとげたんだ。'},{q:'関ヶ原の戦いがあった年は？',a:['1600年','794年','1868年'],e:'1600年の関ヶ原の戦いで勝った徳川家康が、のちに江戸幕府を開いたよ。'},{q:'茶の湯を大成した人は？',a:['千利休','清少納言','伊能忠敬'],e:'千利休は、しずかで質素な「わび茶」を広めたんだ。'},{q:'お城のまわりに広がった町を何という？',a:['城下町','門前町','宿場町'],e:'城下町には武士や商人、職人が集まってくらしていたよ。'}],
+ intro:[[M,'ここは戦国時代。各地の武将が、天下をめざして争っていたんだ。'],[M,'1543年ごろには鉄砲が伝わって、戦い方も大きく変わった。'],[M,'この先のお城から、強い時空の力を感じる……。気を引きしめていこう！']],
+ bossIntro:[[M,'天守閣の前に、ヨロイムシャが立ちはだかっている！ 長い言葉で、一気にたたみかけよう！']],
+ outro:[[M,'「戦国時代のカケラ」、取りもどしたよ！'],[M,'このあと徳川家康が江戸幕府を開いて、260年以上つづく時代がやってくるんだ。'],['','忍者の少年「ハヤテ」が屋根からとびおりてきた！ 仲間になった！']]},
+{key:'edo',name:'江戸時代',en:'EDO',year:'西暦1800年ごろ',bug:['#e65100','#8a2a00'],gem:['#ffcf7a','#e65100'],plat:'#4a3a4a',enemies:['bug','chochin'],boss:'karakuri',comp:'genta',stages:['日本橋','寺子屋通り','歌舞伎小屋','江戸の夜'],
+ words:[W_('江戸','えど','いまの東京。江戸幕府が置かれ、大きな町になった。'),W_('寺子屋','てらこや','子どもたちが読み書きやそろばんを習った、学校のような場所。'),W_('浮世絵','うきよえ','木の版画でたくさん刷られた絵。葛飾北斎や歌川広重が有名。'),W_('飛脚','ひきゃく','手紙や荷物を走って運んだ人。いまの郵便屋さん。'),W_('ちょうちん','ちょうちん','紙と竹でできた明かり。中にろうそくを入れて使った。'),W_('かわら版','かわらばん','事件などを知らせた印刷物。いまの新聞のようなもの。'),W_('参勤交代','さんきんこうたい','大名が、自分の領地と江戸を一年ごとに行き来した決まり。'),W_('伊能忠敬','いのうただたか','日本中を歩いて測り、正確な日本地図を作った人。'),W_('歌舞伎','かぶき','江戸の人びとに大人気だった演劇。'),W_('寿司','すし','江戸の屋台で、にぎり寿司が人気になった。'),W_('鎖国','さこく','外国との行き来を制限した政策。オランダや中国とは長崎で貿易した。'),W_('和算','わさん','日本で発達した数学。むずかしい問題を絵馬にして神社にかざった。')],
+ boss_w:[W_('江戸幕府','えどばくふ','1603年に徳川家康が開いた政府。'),W_('葛飾北斎','かつしかほくさい','「富嶽三十六景」をえがいた浮世絵師。'),W_('富嶽三十六景','ふがくさんじゅうろっけい','いろいろな場所から見た富士山をえがいた浮世絵のシリーズ。'),W_('大日本沿海輿地全図','だいにほんえんかいよちぜんず','伊能忠敬たちの測量をもとに完成した日本地図。')],
+ quiz:[{q:'子どもたちが読み書きやそろばんを習った場所は？',a:['寺子屋','貝塚','天守閣'],e:'寺子屋のおかげで、江戸時代の日本は字が読める人が多かったといわれるよ。'},{q:'日本中を歩いて正確な地図を作ったのは？',a:['伊能忠敬','織田信長','清少納言'],e:'伊能忠敬は50才をすぎてから天文学を学び、日本中を測って歩いたんだ。'},{q:'江戸は、いまのどこ？',a:['東京','大阪','京都'],e:'江戸は1868年に「東京」という名前になったよ。'},{q:'鎖国の時代、長崎で貿易をしていたヨーロッパの国は？',a:['オランダ','イギリス','フランス'],e:'ヨーロッパの国では、オランダだけが長崎の出島で貿易をゆるされていたんだ。'},{q:'江戸の屋台で人気になった食べものは？',a:['にぎり寿司','ハンバーガー','カレーライス'],e:'にぎり寿司は、江戸のファストフードだったんだよ。'}],
+ intro:[[M,'ここは江戸時代の夜の町。ちょうちんの明かりがきれいだね。'],[M,'大きな戦の少ない時代が長くつづいて、浮世絵や歌舞伎など、町人の文化が花開いたんだ。'],[M,'……でも、ちょうちんがひとりでに動いている！？']],
+ bossIntro:[[M,'からくり人形だ！ 江戸時代には、ゼンマイや歯車で動く「茶運び人形」も作られていたんだよ。']],
+ outro:[[M,'「江戸時代のカケラ」を取りもどした！'],[M,'このあと、日本は大きく変わっていく。次は明治時代へ行ってみよう！'],['','飛脚の「ゲンタ」が「おいらも手伝うぜ！」とかけてきた！ 仲間になった！']]},
+{key:'meiji',name:'明治時代',en:'MEIJI',year:'西暦1880年ごろ',bug:['#8a3a2a','#4a1a10'],gem:['#e8a070','#8a3a2a'],plat:'#5a4a4a',enemies:['bug','gasu'],boss:'kikansha',comp:'poppo',stages:['横浜の港','ガス灯の通り','新橋駅','鉄道の上'],
+ words:[W_('文明開化','ぶんめいかいか','西洋の文化や技術が取り入れられ、くらしが大きく変わったこと。'),W_('鉄道','てつどう','1872年、新橋と横浜の間に日本で初めての鉄道が開通した。'),W_('蒸気機関車','じょうききかんしゃ','石炭を燃やしてつくった蒸気の力で走る機関車。'),W_('ガス灯','がすとう','ガスを燃やして明かりをつける街灯。横浜で初めてともされた。'),W_('郵便','ゆうびん','前島密が中心となり、1871年に始まった手紙を届けるしくみ。'),W_('学制','がくせい','1872年に出された、全国に小学校をつくるための決まり。'),W_('人力車','じんりきしゃ','人が引いて走る乗り物。明治時代に広まった。'),W_('牛鍋','ぎゅうなべ','牛肉をなべで煮た料理。文明開化の味として人気になった。'),W_('洋服','ようふく','西洋風の服。役人や軍人から少しずつ広まった。'),W_('断髪','だんぱつ','ちょんまげを切って、短いかみ型にすること。'),W_('富岡製糸場','とみおかせいしじょう','群馬県につくられた、生糸をつくる工場。世界遺産になっている。'),W_('憲法','けんぽう','国の大もとになる決まり。1889年に大日本帝国憲法が発布された。')],
+ boss_w:[W_('明治維新','めいじいしん','江戸幕府がたおれ、新しい政府のもとで国が大きく変わったこと。'),W_('福沢諭吉','ふくざわゆきち','『学問のすゝめ』を書き、学ぶことの大切さを広めた人。'),W_('学問のすすめ','がくもんのすすめ','「天は人の上に人をつくらず」で始まる、福沢諭吉の本。'),W_('新橋と横浜の鉄道','しんばしとよこはまのてつどう','約29kmの線路を、汽車は1時間ほどで走った。')],
+ quiz:[{q:'日本で初めての鉄道が走ったのは、どこからどこまで？',a:['新橋から横浜','大阪から京都','札幌から小樽'],e:'1872年、新橋と横浜の間に鉄道が開通したよ。'},{q:'群馬県にある、世界遺産になった工場は？',a:['富岡製糸場','姫路城','平等院'],e:'富岡製糸場では、カイコのまゆから生糸をつくっていたんだ。'},{q:'『学問のすゝめ』を書いたのは？',a:['福沢諭吉','伊能忠敬','千利休'],e:'福沢諭吉は、学ぶことで人は成長できると説いたんだ。'},{q:'西洋の文化が取り入れられ、くらしが変わったことを何という？',a:['文明開化','鎖国','刀狩'],e:'ガス灯、洋服、牛鍋……町のようすが大きく変わったんだ。'},{q:'郵便のしくみが始まったのは何時代？',a:['明治時代','平安時代','縄文時代'],e:'1871年、前島密が中心となって郵便が始まったよ。'}],
+ intro:[[M,'ここは明治時代の港町・横浜。レンガの建物にガス灯、西洋の文化がどっと入ってきた時代だよ。'],[M,'ちょんまげを切ったり、洋服を着たり、牛鍋を食べたり……これを「文明開化」っていうんだ。'],[M,'あっ、ガス灯がおばけになってる！ ジクウ虫のしわざだね！']],
+ bossIntro:[[M,'黒い機関車が、線路をはずれて走ってくる！ 「クロガネ号」だ！ 1872年、日本で初めての鉄道が新橋と横浜の間を走ったんだよ。']],
+ outro:[[M,'「明治時代のカケラ」、取りもどしたよ！'],[M,'残るは未来だけ。クロノスは、きっとそこで待っている……！'],['','伝書バトの「ポッポ」が手紙をくわえて飛んできた！ 仲間になった！']]},
+{key:'mirai',name:'未来',en:'FUTURE',year:'西暦2100年',bug:['#7c4dff','#3a1a8a'],gem:['#7fe9ff','#7c4dff'],plat:'#2a2a5a',enemies:['bug','drone'],boss:'kronos',comp:'pochi',stages:['ソーラー街','ロボット工場','宇宙エレベーター','時空の塔'],final:true,
+ words:[W_('太陽光発電','たいようこうはつでん','太陽の光をパネルに当てて、電気をつくる方法。'),W_('風力発電','ふうりょくはつでん','風で大きな羽根を回して、電気をつくる方法。'),W_('人工知能','じんこうちのう','コンピューターが学んで考えるしくみ。AIともいう。'),W_('ロボット','ロボット','人のかわりに作業をする機械。工場や家でも活やくする。'),W_('宇宙ステーション','うちゅうステーション','地上約400kmの上空を回る、宇宙の研究所。'),W_('水素','すいそ','燃やしても水しか出ない、クリーンな燃料になる気体。'),W_('リサイクル','リサイクル','使い終わったものを資源にもどして、また使うこと。'),W_('電気自動車','でんきじどうしゃ','ガソリンを使わず、電池の電気で走る車。'),W_('再生可能エネルギー','さいせいかのうエネルギー','太陽や風のように、使ってもなくならないエネルギー。'),W_('燃料電池','ねんりょうでんち','水素と酸素から、電気をつくるしくみ。'),W_('二酸化炭素','にさんかたんそ','物が燃えると出る気体。ふえすぎると地球温暖化の原因になる。'),W_('人工衛星','じんこうえいせい','地球のまわりを回る機械。天気予報やGPSに使われる。')],
+ boss_w:[W_('時間はもどらない','じかんはもどらない','だからこそ、人は記録を残し、歴史を学ぶんだ。'),W_('歴史は未来へつながる','れきしはみらいへつながる','過去を知ることは、未来を考えるヒントになる。'),W_('学ぶ力が未来をつくる','まなぶちからがみらいをつくる','新しい発明も、それまでの学びの積み重ねから生まれる。'),W_('過去と未来をつなぐ','かことみらいをつなぐ','キミの打った言葉が、時代と時代をつないでいる。'),W_('時空タイピングマスター','じくうタイピングマスター','すべての時代をめぐった、キミのことだ！')],
+ quiz:[{q:'太陽光発電は、何を使って電気をつくる？',a:['太陽の光','風','石油'],e:'パネルに太陽の光が当たると、電気が生まれるしくみだよ。'},{q:'国際宇宙ステーションは、地上からおよそ何kmの高さを回っている？',a:['約400km','約4km','約4万km'],e:'約400km上空を、約90分で地球を1周しているんだ。'},{q:'水素を燃やすと出てくるものは？',a:['水','石炭','砂'],e:'水素が酸素とむすびつくと水になる。だからクリーンな燃料なんだ。'},{q:'天気予報やGPSに使われる、地球を回る機械は？',a:['人工衛星','潜水艇','気球'],e:'人工衛星は、宇宙から雲のようすを写したり、位置を知らせたりしているよ。'},{q:'ふえすぎると地球温暖化の原因になる気体は？',a:['二酸化炭素','酸素','水素'],e:'石油や石炭を燃やすと、二酸化炭素がたくさん出るんだ。'}],
+ intro:[[M,'ここは西暦2100年の未来都市。空をクルマが飛んでいるよ！'],[M,'太陽や風の力で電気をつくり、ロボットや人工知能が人を助けている世界なんだ。'],[C,'待ちな。……勘違いするなよ。クロノスに好き勝手されるのが、気にくわないだけだ。'],[C,'ジクウドローンの数が多すぎる。おまえの背中は、俺が守ってやるよ。'],[M,'クロウ……ありがとう！ さあ、最後の戦いだ！']],
+ bossIntro:[[K,'よくここまで来たな。だが、時間は止められない。わたしの時空の力を見るがいい！'],[M,'時間は止められない……だからこそ、人は歴史を学ぶんだ！ いくよ、最後のタイピング勝負だ！']],
+ outro:[[K,'ば、ばかな……ただの言葉に、これほどの力が……！'],[M,'ただの言葉じゃない。人が何千年もかけて積み重ねてきた、歴史そのものさ。'],['','クロノスの体が光につつまれ、ぬすまれたカケラが、それぞれの時代へと帰っていった。'],['','未来のロボット犬「ポチロボ」がついてきた！ 仲間になった！']]}
+];
+const ENEMY={
+ bug:{n:'ジクウ虫',d:'クロノスが時空のすき間から生み出した虫。体の時計が速く回るほど、きげんが悪い。'},
+ raptor:{n:'ジクウラプトル',d:'時空のゆがみで、きょうぼうになった小型の肉食恐竜。むれで動くことが多い。'},
+ boar:{n:'ジクウイノシシ',d:'時の力でまっ赤な目になったイノシシ。縄文の人びとにとっては大事な食料だった。'},
+ onibi:{n:'オニビ',d:'平安の夜をただよう青い火。ジクウ虫の力でうまれた、時空のおばけ。'},
+ ninja:{n:'カゲ忍者',d:'時空のかげからあらわれる、なぞの忍者。すばやい動きで攻撃してくる。'},
+ chochin:{n:'ちょうちんおばけ',d:'ジクウ虫が取りついたちょうちん。ベロを出してからかってくる。'},
+ inago:{n:'ジクウイナゴ',d:'時空のゆがみで巨大化したイナゴ。稲の葉が大好物で、むれでおそってくる。'},
+ gasu:{n:'ガス灯おばけ',d:'ジクウ虫が取りついたガス灯。夜の横浜の通りをふらふら歩く。'},
+ dotaku:{n:'ドウタクゴーレム',d:'銅鐸に時空の力が宿った巨人。体をたたくと、低い音がひびく。弥生時代のボス。',boss:1},
+ kikansha:{n:'クロガネ号',d:'時空の力で暴走する黒い蒸気機関車。線路がなくても走れる。明治時代のボス。',boss:1},
+ drone:{n:'ジクウドローン',d:'クロノスがあやつる未来の機械。赤いレンズで時空のすき間を見はっている。'},
+ trex:{n:'ジクウザウルス',d:'ティラノサウルスに大量のジクウ虫が取りついた、恐竜時代のボス。',boss:1},
+ dogu:{n:'ドグウガー',d:'土偶にジクウ虫が取りついたすがた。大きな目で時をにらむ、縄文時代のボス。',boss:1},
+ oni:{n:'ヤミオニマル',d:'平安京をあらす鬼。トラのもようのこしまきをつけている。平安時代のボス。',boss:1},
+ yoroi:{n:'ヨロイムシャ',d:'からっぽのよろいに時空の力が宿ったもの。天守閣をまもる戦国時代のボス。',boss:1},
+ karakuri:{n:'カラクリ大将',d:'からくり人形が時空の力で巨大化したもの。歯車の音がカタカタひびく江戸時代のボス。',boss:1},
+ kronos:{n:'クロノス',d:'時空ドロボウ。歴史をぬすんで、未来を思いのままにしようとたくらむ。',boss:1},
+ rival:{n:'ブラックフィン号',d:'ライバル・クロウの乗る黒い潜水艇。タイムマシンに改造されている。'}
+};
+const ENEMY_ORDER=['bug','raptor','trex','boar','dogu','inago','dotaku','onibi','oni','ninja','yoroi','chochin','karakuri','gasu','kikansha','drone','kronos','rival'];
+const COMP={
+ tops:{n:'チビトプス',era:0,sk:'ツノとっしん',d:'敵に大ダメージ（ATKの4倍）'},
+ shiba:{n:'シバ',era:1,sk:'ワンワンほえる',d:'敵の攻撃ゲージを5秒止めて、ダメージ'},
+ chun:{n:'チュン',era:2,sk:'落ち穂ひろい',d:'時の砂をひろって、ダメージ'},
+ mike:{n:'ミケ',era:3,sk:'ねこまねき',d:'エネルギーを30%回復して、ダメージ'},
+ hayate:{n:'ハヤテ',era:4,sk:'分身の術',d:'3回連続でダメージ'},
+ genta:{n:'ゲンタ',era:5,sk:'はやて走り',d:'敵の攻撃ゲージを0にもどして、ダメージ'},
+ poppo:{n:'ポッポ',era:6,sk:'伝書便',d:'次の3語のダメージが2倍になる＋ダメージ'},
+ pochi:{n:'ポチロボ',era:7,sk:'バリア展開',d:'敵の攻撃を2回ふせぐバリア＋ダメージ'}
+};
+const LAB=[
+ {k:'atk',n:'時空ビーム砲',d:'ATKが5上がる',max:10,base:40,art:'gem',col:{w:'#fff',c:'#ff6b6b',d:'#a02030'}},
+ {k:'en',n:'タイムエネルギー炉',d:'最大エネルギーが15上がる',max:10,base:40,art:'gem',col:{w:'#fff',c:'#7fe9ff',d:'#2a6ab8'}},
+ {k:'slow',n:'時間ブレーキ',d:'敵の攻撃ゲージがたまるのがおそくなる',max:5,base:70,art:'gem',col:{w:'#fff',c:'#b48cff',d:'#5a2ab8'}},
+ {k:'sp',n:'なかよしアンテナ',d:'仲間ゲージがたまりやすくなる',max:5,base:60,art:'gem',col:{w:'#fff',c:'#ffb0f0',d:'#b8308a'}},
+ {k:'sand',n:'砂レーダー',d:'手に入る時の砂が20%ふえる',max:5,base:60,art:'gem',col:{w:'#fff',c:'#ffd84a',d:'#a07a10'}}
+];
+const TIPS=['地球ができたのは約46億年前。地球の歴史を1年にちぢめると、人間が登場するのは大みそかの夜なんだ。','いまの「1秒」は、セシウムという原子がゆれる回数をもとに決められているんだよ。','日本の時刻は、兵庫県明石市を通る東経135度の線が基準なんだ。','うるう年があるのは、地球が太陽を1周するのに約365.25日かかるからなんだ。','日時計は、太陽がつくるかげの向きで時刻を知る、とても古い時計だよ。','太陽の光が地球に届くまで約8分20秒。いま見ている太陽は、少し前の姿なんだ。','タイピングは、正確さが先、速さはあと。まちがえずに打つと、自然に速くなるよ。','言葉を打つたびに、その意味が「時空図鑑」に書きこまれる。図鑑をうめていこう！','仲間ゲージがたまったら Space キー！ 仲間が必殺技で助けてくれるよ。','時の砂がたまったら、マティ号を改造しよう。時間ブレーキは、ボス戦でたよりになるよ。'];
+const PROLOGUE=[['','マティ海洋研究所の地下にできた、新しい研究室。\n時計の音が、あちこちからチクタクと聞こえる。'],[M,'来てくれたね！ 深海の冒険、本当にありがとう。おかげでマティ号は、どんな水圧にも負けない船になった。'],[M,'そして見てくれ！ そのマティ号を、さらに改造したんだ。名づけて「マティ号・タイムドライブ」！'],[M,'うしろの輪っかが「時空リング」。これが回ると、マティ号は過去にも未来にも行けるんだ。\n……計算上は、ね。'],['','そのとき、研究室じゅうの時計が、いっせいに止まった。'],[K,'フフフ……はじめまして、マティ博士。わたしは時空ドロボウ、クロノス。'],[K,'歴史の中にある「時代のカケラ」は、すべていただいた。カケラを失った時代は、やがて消えてなくなる。'],[K,'歴史がなくなれば、未来はわたしの思いのまま……。止められるものなら、止めてみるがいい。'],[M,'た、大変だ！ 教科書の文字が、どんどん消えていく……！'],[M,'キミ、お願いだ。マティ号で8つの時代をめぐって、カケラを取りもどしてきてほしい！'],[M,'時代には、クロノスの生み出した「ジクウ虫」がいる。キミが言葉を打ちこむと、時空リングからビームが出る仕組みだ。'],[M,'それに、打った言葉の意味は「時空図鑑」に書きこまれる。冒険しながら、歴史や科学も学べるってわけさ。'],[M,'さあ、まずは6600万年前、恐竜の時代へ！ 時空ドライブ、スタートだ！']];
+const ENDING=[[C,'……ま、今回はおまえの勝ちってことにしといてやる。次はどこの時代で勝負だ？'],[M,'教科書の文字も、ぜんぶ元どおりだ！ キミは本当の「時空タイピングマスター」だよ！'],[M,'過去を学ぶと、未来をつくるヒントが見つかる。これからも、いろんな時代を探検しよう！'],['','── THE END ──\nクリアおめでとう！ これからも図鑑のコンプリートや実績をめざそう。']];
+const RIVAL_PRE=[[C,'見つけたぜ、マティ号！ どっちが速く打てるか勝負だ！'],['','ブラックフィン号のゲージがいっぱいになる前に、たおそう！']];
+
+/* ===================== セーブ ===================== */
+const KEY='jikuTypingMaster3';
+const NEWSAVE=()=>({lv:1,exp:0,sand:0,cleared:[],learned:{},met:{},party:[],lab:{atk:0,en:0,slow:0,sp:0,sand:0},stages:{},best:{},seen:{},rec:{words:0,keys:0,miss:0,kills:0,boss:0,mid:0,quizOk:0,rivalWin:0,maxCombo:0,runs:0},ach:[],sound:true});
+let S=NEWSAVE();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(NEWSAVE(),s,{lab:Object.assign(NEWSAVE().lab,s.lab||{}),rec:Object.assign(NEWSAVE().rec,s.rec||{})})}catch(e){}};
+const needExp=lv=>20+lv*14;
+const ST=()=>({atk:10+S.lv*2+S.lab.atk*5,maxEn:100+(S.lv-1)*4+S.lab.en*15,slow:1+S.lab.slow*.14,spRate:1+S.lab.sp*.18,sandRate:1+S.lab.sand*.2});
+const ERA_STAR_NEED=9,ERA_DEX_NEED=11;
+const reqLv=(i,s)=>1+i*6+s*2;
+const stageSteps=s=>[4,5,6,7][s];
+const STAR3=[{t:'コンボ15以上',f:r=>r.maxc>=15},{t:'エネルギーを半分以上残す',f:r=>r.en/ST().maxEn>=.5},{t:'KPM100以上',f:(r,k)=>k>=100},{t:'コンボ30以上',f:r=>r.maxc>=30}];
+const stageClear=(i,s)=>!!(S.stages[i+'-'+s]&&S.stages[i+'-'+s].clear);
+const stagesCleared=i=>[0,1,2,3].filter(s=>stageClear(i,s)).length;
+const eraStars=i=>[0,1,2,3].reduce((a,s)=>{const r=S.stages[i+'-'+s];return a+(r?r.stars.filter(Boolean).length:0)},0);
+const totalStars=()=>ERAS.reduce((a,e,i)=>a+eraStars(i),0);
+const eraOpen=i=>i===0||(stagesCleared(i-1)>=4&&eraStars(i-1)>=ERA_STAR_NEED&&(S.learned[i-1]||[]).length>=ERA_DEX_NEED);
+const stageOpen=(i,s)=>eraOpen(i)&&(s===0||stageClear(i,s-1))&&S.lv>=reqLv(i,s);
+
+/* ===================== 音 ===================== */
+let AC=null;
+function tone(f,d=.05,type='square',v=.04){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),n=AC.createGain();o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,AC.currentTime);n.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(n).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const jingle=(fs,dt=110,type='triangle')=>fs.forEach((f,i)=>setTimeout(()=>tone(f,.14,type,.05),i*dt));
+
+/* ===================== 背景（ドット） ===================== */
+const bgc=$('#bg'),bx=bgc.getContext('2d');let g=bx,bgKey='tunnel';
+const VW=960,GY=300;
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function poly(pts,c){g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()}
+function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function skyG(a,b,gr){const s=g.createLinearGradient(0,0,0,GY);s.addColorStop(0,a);s.addColorStop(1,b);g.fillStyle=s;g.fillRect(0,0,VW,540);rect(0,GY,VW,240,gr)}
+const SCENE={
+ tunnel(t){rect(0,0,VW,540,'#0a0820');for(let i=0;i<14;i++){const p=((i/14)+t*.1)%1,r=20+p*p*640;g.strokeStyle=`hsla(${250+i*9},85%,62%,${.15+p*.55})`;g.lineWidth=4+p*12;g.strokeRect(480-r*1.4,270-r,r*2.8,r*2)}
+  for(let i=0;i<50;i++){const p=((i*.137)+t*.25)%1,a=i*2.4;rect(480+Math.cos(a)*p*600,270+Math.sin(a)*p*360,3+p*6,3+p*6,'#fff')}},
+ lab(t){rect(0,0,VW,540,'#141238');for(let x=0;x<VW;x+=120)rect(x,0,4,380,'#1e1c4c');rect(0,380,VW,160,'#0c0a24');for(let x=0;x<VW;x+=60)rect(x+(Math.floor(x/60)%2)*0,380,58,4,'#22205a');
+  circ(480,150,90,'#2a2660');circ(480,150,78,'#fff6d8');g.strokeStyle='#141238';g.lineWidth=6;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;rect(480+Math.cos(a)*66-4,150+Math.sin(a)*66-4,8,8,'#141238')}
+  g.beginPath();g.moveTo(480,150);g.lineTo(480+Math.cos(t*.5)*60,150+Math.sin(t*.5)*60);g.moveTo(480,150);g.lineTo(480+Math.cos(t/12)*40,150+Math.sin(t/12)*40);g.stroke();
+  [[80,'#3a2a6a'],[780,'#3a2a6a']].forEach(([x,c])=>{rect(x,120,110,250,c);for(let k=0;k<5;k++){rect(x+10,135+k*45,90,30,'#0c0a24');rect(x+18+((k*37+Math.floor(t*4))%70),145+k*45,10,10,k%2?'#7fe9ff':'#ffd84a')}});
+  g.strokeStyle=`rgba(127,233,255,${.4+Math.sin(t*3)*.2})`;g.lineWidth=10;g.beginPath();g.ellipse(480,420,220,40,0,0,7);g.stroke()},
+ dino(t){skyG('#ff9d5c','#ffe1a8','#5b8a3a');poly([[560,GY],[720,110],[780,110],[950,GY]],'#7a4128');rect(722,104,56,10,'#ff5a1f');rect(744,114,12,60,'#ff5a1f');
+  for(let i=0;i<5;i++){const p=(t*.25+i/5)%1;g.globalAlpha=.5*(1-p);circ(750+Math.sin(p*6+i)*20,100-p*100,14+p*26,'#5a5050');g.globalAlpha=1}
+  const px=(t*60)%1200-100;poly([[px-20,70],[px,82],[px+20,70],[px,76]],'#4a2b22');rect(0,GY,VW,10,'#3f6e28');
+  g.strokeStyle='#2e6b2a';g.lineWidth=8;[30,110,450,520,900].forEach((x,i)=>{for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(x,GY+4);g.quadraticCurveTo(x+k*14,GY-50,x+k*30+Math.sin(t+i)*3,GY-70+Math.abs(k)*14);g.stroke()}})},
+ jomon(t){skyG('#6ec6e6','#e3f6e8','#7a5a33');poly([[0,GY],[180,160],[380,GY]],'#9ccf9a');poly([[300,GY],[560,140],[820,GY]],'#8cbf8a');
+  [40,140,840,920].forEach(x=>{rect(x-6,GY-40,12,40,'#6b4423');for(let k=0;k<3;k++)poly([[x-40+k*6,GY-30-k*32],[x,GY-90-k*32],[x+40-k*6,GY-30-k*32]],'#2f6b3a')});
+  [[400,120],[520,90]].forEach(([x,w])=>{poly([[x-w/2,GY],[x,GY-w*.8],[x+w/2,GY]],'#8a6a3d');rect(x-10,GY-30,20,30,'#3a2a18')});
+  const fl=Math.sin(t*12)*4;poly([[450,GY],[460,GY-24-fl],[470,GY]],'#ff8a1f');poly([[455,GY],[460,GY-12-fl],[465,GY]],'#ffd23f')},
+ heian(t){skyG('#4a2f80','#f4a6c6','#3d2b52');poly([[0,GY],[220,170],[480,GY]],'#3a2560');poly([[400,GY],[700,150],[960,GY]],'#3a2560');
+  rect(380,GY-20,300,20,'#5a3a1f');for(let i=0;i<6;i++)rect(396+i*54,GY-100,12,80,'#d6452f');poly([[350,GY-96],[530,GY-120],[710,GY-96],[650,GY-150],[410,GY-150]],'#2b1e3a');
+  rect(90,GY-120,14,120,'#6b4423');[[96,-130,50],[60,-110,34],[134,-110,34]].forEach(([x,y,r])=>circ(x,GY+y,r,'#f7b6d2'));
+  for(let i=0;i<28;i++)rect((i*97+t*30)%VW,(i*53+t*40)%GY,6,5,'#ffd0e4')},
+ sengoku(t){skyG('#a61e2a','#f6a04d','#3a2418');circ(220,190,70,'#ffcf6b');poly([[620,GY],[650,GY-60],[850,GY-60],[880,GY]],'#6d6d6d');
+  [[660,180],[690,120],[715,70]].forEach(([x,w],i)=>{const y=GY-60-(i+1)*44;rect(x,y+14,w,30,'#f2efe6');poly([[x-16,y+18],[x+w/2,y-8],[x+w+16,y+18]],'#1d1d26')});
+  [80,140,420,500].forEach((x,i)=>{rect(x,GY-120,5,120,'#3a2418');const w=Math.sin(t*3+i)*4;poly([[x+5,GY-118],[x+36+w,GY-114],[x+36-w,GY-50],[x+5,GY-54]],i%2?'#e9e3cf':'#1f3a8a')})},
+ edo(t){skyG('#0f1a3d','#33467f','#221c30');circ(780,80,34,'#f6f0c8');for(let i=0;i<30;i++)rect((i*137)%VW,(i*71)%200,3,3,'#fff');
+  for(let x=-20;x<VW;x+=170){rect(x,GY-80,150,80,'#5a3a24');poly([[x-12,GY-76],[x+20,GY-110],[x+130,GY-110],[x+162,GY-76]],'#2b2233');rect(x+20,GY-60,30,24,'#ffcf7a');rect(x+96,GY-60,30,24,'#ffcf7a')}
+  for(let i=0;i<9;i++){const x=60+i*105+Math.sin(t*2+i)*4,y=130+Math.sin(i/8*Math.PI)*48;g.globalAlpha=.3;circ(x,y+26,30,'#ff783c');g.globalAlpha=1;rect(x-13,y+8,26,36,'#e53935');rect(x-9,y+4,18,4,'#1d1d26');rect(x-9,y+44,18,4,'#1d1d26')}},
+ yayoi(t){skyG('#8ad0f0','#f4f0d0','#b89a3a');poly([[0,GY],[260,190],[560,GY]],'#9ac88a');for(let y=GY+10;y<540;y+=26){rect(0,y,VW,8,'#d8c060');for(let x=(y/26%2)*20;x<VW;x+=40)rect(x+Math.sin(t*2+x)*2,y-10,4,12,'#7aa83a')}
+  rect(80,GY-150,8,150,'#5a3a1a');rect(150,GY-150,8,150,'#5a3a1a');rect(70,GY-160,100,14,'#6a4a2a');poly([[60,GY-160],[119,GY-210],[180,GY-160]],'#a08a4a');
+  [[610,GY],[730,GY]].forEach(([x])=>rect(x,GY-60,10,60,'#5a3a1a'));rect(590,GY-72,170,12,'#6a4a2a');rect(600,GY-130,150,60,'#8a6a3a');poly([[570,GY-126],[675,GY-200],[780,GY-126]],'#a08a4a');for(let k=0;k<6;k++)rect(640+k*4,GY-60+k*10,30,4,'#5a3a1a');
+  for(let i=0;i<6;i++){const x=(t*80+i*170)%1100-60,y=80+Math.sin(t*3+i)*20+i*12;rect(x,y,16,6,'#7a9a2a');rect(x+4,y-4,2,4,'#5a7a1a')}},
+ meiji(t){skyG('#e8905a','#f8d8a0','#4a3a3a');for(let i=0;i<4;i++){const x=40+i*240;rect(x,GY-170,190,170,'#b0503a');for(let r=0;r<4;r++)for(let c=0;c<4;c++)rect(x+18+c*44,GY-150+r*38,22,26,(r+c+i)%3?'#f8e8c0':'#3a2a2a');rect(x-6,GY-180,202,12,'#7a3a2a')}
+  [140,380,620,860].forEach((x,i)=>{rect(x,GY-120,6,120,'#20202a');rect(x-10,GY-140,26,22,'#20202a');g.globalAlpha=.35+Math.sin(t*3+i)*.1;circ(x+3,GY-129,30,'#ffe07a');g.globalAlpha=1;rect(x-6,GY-136,18,14,'#ffe07a')});
+  const tx=VW-((t*90)%1500);rect(tx,GY+40,180,40,'#22222e');rect(tx+130,GY+10,50,30,'#22222e');rect(tx+20,GY+20,14,20,'#22222e');rect(tx-4,GY+52,8,10,'#ffd84a');for(let k=0;k<4;k++){circ(tx+20+k*45,GY+84,12,'#c0303a')}for(let k=0;k<5;k++){const p=(t*.8+k/5)%1;g.globalAlpha=.6*(1-p);circ(tx+27+p*120,GY+10-p*90,10+p*24,'#e8e8f0');g.globalAlpha=1}rect(0,GY+96,VW,6,'#5a4a4a')},
+ mirai(t){skyG('#1aa6c9','#3a1a86','#170f33');for(let i=0;i<14;i++){const x=i*72-10,h=100+((i*53)%140);rect(x,GY-h,60,h,i%2?'#241a52':'#2e2268');for(let k=0;k<h/20-1;k++)for(let j=0;j<3;j++){if((i+k+j)%3)continue;rect(x+8+j*18,GY-h+10+k*20,8,6,(i+k)%2?'#8fe3ff':'#ff6fd8')}}
+  [[120,1],[170,-1],[90,1]].forEach(([y,d],i)=>{const q=(t*(120+i*40)+i*300)%1100-70,x=d>0?q:VW-q;rect(x,y,40,10,'#e8e8f0');rect(x+8,y-6,18,6,'#8fe3ff');rect(d>0?x-8:x+40,y+3,8,4,'#ff6fd8')});
+  g.strokeStyle='#7c4dff';g.lineWidth=3;for(let i=-8;i<=8;i++){g.beginPath();g.moveTo(480+i*30,GY);g.lineTo(480+i*140,540);g.stroke()}for(let k=0;k<6;k++){const y=GY+((k*40+t*30)%240);g.beginPath();g.moveTo(0,y);g.lineTo(VW,y);g.stroke()}}
+};
+function drawScene(ctx,key,t){g=ctx;ctx.save();ctx.setTransform(ctx.canvas.width/VW,0,0,ctx.canvas.height/540,0,0);(SCENE[key]||SCENE.tunnel)(t);ctx.restore();g=bx}
+const THUMB={};
+const thumb=k=>{if(!THUMB[k]){const c=document.createElement('canvas');c.width=160;c.height=90;drawScene(c.getContext('2d'),k,2);THUMB[k]=c.toDataURL()}return THUMB[k]};
+
+/* ===================== 画面 ===================== */
+let CUR='title';
+function show(id,bg){$$('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='scr-'+id));CUR=id;if(bg)bgKey=bg;window.scrollTo(0,0)}
+let toastT=0;
+function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ストーリー */
+let storyQ=[],storyDone=null,storyTimer=0,storyFull='',storyShown=0,storyBg='lab';
+function playStory(lines,chapter,done,bg){if(!lines||!lines.length){done&&done();return}storyQ=lines.slice();storyDone=done;show('story',bg||bgKey);const ch=$('#storyChapter');ch.textContent=chapter||'';ch.classList.toggle('on',!!chapter);nextStory()}
+function nextStory(){clearInterval(storyTimer);if(!storyQ.length){const d=storyDone;storyDone=null;d&&d();return}
+ const[s,t]=storyQ.shift();$('#storySpeaker').textContent=s||'';const f=$('#storyFace');if(FACE[s]){f.src=FACE[s]();f.classList.remove('hidden')}else f.classList.add('hidden');
+ storyFull=t;storyShown=0;$('#storyText').textContent='';
+ storyTimer=setInterval(()=>{storyShown++;$('#storyText').textContent=[...storyFull].slice(0,storyShown).join('');if(storyShown%3===0)tone(s===M?1100:s===C?700:s===K?300:800,.02,'square',.012);if(storyShown>=[...storyFull].length)clearInterval(storyTimer)},30)}
+function advanceStory(){if(storyShown<[...storyFull].length){storyShown=9999;$('#storyText').textContent=storyFull;clearInterval(storyTimer);return}nextStory()}
+function skipStory(){storyQ=[];clearInterval(storyTimer);nextStory()}
+$('#storyBox').addEventListener('click',advanceStory);
+
+/* ハブ */
+function nextGoal(){
+ for(let i=0;i<ERAS.length;i++){const e=ERAS[i];
+  if(!eraOpen(i)){const p=i-1,pe=ERAS[p],need=[];const sc=stagesCleared(p),st=eraStars(p),dl=(S.learned[p]||[]).length;
+   if(sc<4)need.push(`${pe.name}の全ステージクリア（${sc}/4）`);if(st<ERA_STAR_NEED)need.push(`${pe.name}の★を${ERA_STAR_NEED}つ（いま${st}）`);if(dl<ERA_DEX_NEED)need.push(`${pe.name}の図鑑を${ERA_DEX_NEED}語（いま${dl}）`);
+   return `<b>${e.name}</b>へ行くには、${need.join('、')}が必要だよ。何度も探検して、★と言葉を集めよう！`}
+  for(let s=0;s<4;s++){if(!stageClear(i,s)){const lv=reqLv(i,s);return S.lv<lv?`次のステージ「<b>${e.name} ${i+1}-${s+1} ${e.stages[s]}</b>」は 探検家Lv${lv} から行けるよ。前のステージで経験値をためよう！`:`次は「<b>${e.name} ${i+1}-${s+1} ${e.stages[s]}</b>」だね。準備ができたら出発しよう！`}}}
+ return `すべての時代を取りもどしたね！ ★${totalStars()} / ${ERAS.length*12}。全部の★と図鑑のコンプリートをめざそう！`}
+function toHub(msg){R=null;B=null;show('hub','lab');
+ const st=ST();$('#matiImg').src=MATI_URL();$('#hLv').textContent=S.lv;$('#hAtk').textContent=st.atk;$('#hEn').textContent=st.maxEn;$('#hSand').textContent=S.sand;$('#hStar').textContent=totalStars()+' / '+ERAS.length*12;
+ $('#hExp').style.width=clamp(S.exp/needExp(S.lv),0,1)*100+'%';
+ $('#hKakera').innerHTML=ERAS.map((e,i)=>`<i style="background:${S.cleared.includes(i)?e.gem[0]:'#223'}" title="${e.name}"></i>`).join('');
+ $('#achSmall').textContent=`${S.ach.length} / ${ACH.length} 達成`;$('#sndLbl').textContent='サウンド '+(S.sound?'ON':'OFF');
+ $('#hubTalk').innerHTML=msg||(Math.random()<.6?nextGoal():esc(pick(TIPS)));setTimeout(()=>$('[data-menu="eras"]').focus({preventScroll:true}),30)}
+$$('[data-menu]').forEach(b=>b.addEventListener('click',()=>menu(b.dataset.menu)));
+function menu(m){tone(900,.04);if(m==='eras')toEras();else if(m==='lab')toLab();else if(m==='dex')toDex();else if(m==='pquiz')practiceQuiz();else if(m==='ach')toAch();else if(m==='snd'){S.sound=!S.sound;persist();toHub('サウンドを '+(S.sound?'ON':'OFF')+' にしたよ。')}}
+$$('[data-back]').forEach(b=>b.addEventListener('click',()=>toHub()));
+
+/* 時代えらび */
+const stars=(st)=>[0,1,2].map(j=>`<span style="color:${st&&st[j]?'#ffd84a':'#3a4a7a'}">★</span>`).join('');
+function toEras(){show('eras','tunnel');$('#zlist').innerHTML=ERAS.map((e,i)=>{const u=eraOpen(i),c=S.cleared.includes(i),L=(S.learned[i]||[]).length;
+ return `<button class="pbox zrow${u?'':' locked'}" data-era="${i}" ${u?'':'disabled'}><img class="px" src="${thumb(e.key)}" alt=""><div><div class="zn"><span class="gold">${i+1}</span> ${u?e.name:'？？？'}</div><div class="zy">${u?e.year+'　'+e.en:'まだ行けない時代'}</div></div><div class="zs">${u?(c?'<span class="gold">◆ カケラ取得</span>':'ステージ '+stagesCleared(i)+' / 4'):'前の時代をやりこもう'}<br>★ ${eraStars(i)} / 12　図鑑 ${L} / ${e.words.length}</div></button>`}).join('');
+ $$('[data-era]').forEach(b=>b.addEventListener('click',()=>toStages(+b.dataset.era)));const f=$('.zrow:not(.locked)');f&&f.focus({preventScroll:true})}
+let selEra=0;
+function toStages(i){if(!eraOpen(i))return;selEra=i;tone(700,.04);const e=ERAS[i];show('stages',e.key);
+ $('#stTitle').textContent=`${e.name}　${e.year}`;
+ const nx=ERAS[i+1];const sc=stagesCleared(i),st=eraStars(i),dl=(S.learned[i]||[]).length;
+ $('#stGoal').innerHTML=nx?`<div class="gold">次の時代「${eraOpen(i+1)?nx.name:'？？？'}」へ行く条件</div>`+[[`全ステージクリア`,sc,4],[`★を${ERA_STAR_NEED}つ以上`,st,ERA_STAR_NEED],[`図鑑に${ERA_DEX_NEED}語以上`,dl,ERA_DEX_NEED]].map(([t,v,n])=>`<div class="goalRow${v>=n?' ok':''}"><span>${v>=n?'✓':'・'} ${t}</span><span>${Math.min(v,n)} / ${n}</span><div class="pbar thin"><i class="b-exp" style="width:${Math.min(1,v/n)*100}%"></i></div></div>`).join(''):`<div class="gold">最後の時代！ クロノスをたおして、カケラを取りもどそう</div>`;
+ $('#stList').innerHTML=e.stages.map((nm,s)=>{const o=stageOpen(i,s),rec=S.stages[i+'-'+s],lv=reqLv(i,s),why=!o?(s>0&&!stageClear(i,s-1)?'前のステージをクリアしよう':`探検家Lv${lv}から（いまLv${S.lv}）`):'';
+  return `<button class="pbox scard${o?'':' locked'}" data-stage="${s}" ${o?'':'disabled'}><div class="sn"><span class="gold">${i+1}-${s+1}</span> ${nm}${s===3?' <span class="bossMk">BOSS</span>':''}</div><div class="ss">${stars(rec&&rec.stars)}</div><small>${s===3?'ボス：'+ENEMY[e.boss].n:'ヌシ：'+ENEMY[e.enemies[1]].n}　／　${stageSteps(s)}マス　／　Lv${lv}〜</small><small class="mis">★1 クリア　★2 正確さ90%以上　★3 ${STAR3[s].t}</small>${rec&&rec.best?`<small>ベスト ${rec.best}点</small>`:''}${why?`<small class="why">${why}</small>`:''}</button>`}).join('');
+ $$('[data-stage]').forEach(b=>b.addEventListener('click',()=>startRun(selEra,+b.dataset.stage)));const f=[...$$('.scard:not(.locked)')].pop();f&&f.focus({preventScroll:true})}
+$('#stBack').addEventListener('click',toEras);
+
+/* ===================== 探検（ラン） ===================== */
+let R=null,B=null;
+function startRun(i,s){if(!stageOpen(i,s))return;const st=ST(),e=ERAS[i];R={era:i,stage:s,e,steps:stageSteps(s),step:0,en:st.maxEn,score:0,kills:0,keys:0,miss:0,tt:0,combo:0,maxc:0,sp:0,spIdx:0,shield:0,buff:0,sand:0,exp:0,recent:[],rivalDone:false,quizOk:0};S.rec.runs++;persist();tone(600,.06);
+ const go=()=>toMap();if(!S.seen['in'+i]){S.seen['in'+i]=1;persist();playStory(e.intro,`${e.name}　${e.year}`,go,e.key)}else go()}
+const sandGain=n=>{const v=Math.round(n*ST().sandRate);R.sand+=v;S.sand+=v;return v};
+const powMul=()=>1+R.era*.5+R.stage*.12;
+function gainExp(n){S.exp+=n;if(R)R.exp+=n;let up=false;while(S.exp>=needExp(S.lv)&&S.lv<99){S.exp-=needExp(S.lv);S.lv++;up=true}if(up){const st=ST();R&&(R.en=Math.min(st.maxEn,R.en+20));jingle([660,880,1100]);toast('レベルアップ！ 探検家 Lv'+S.lv)}persist();return up}
+function runInfo(){const st=ST(),r=R.en/st.maxEn;$('#runInfo').innerHTML=`<span>エネルギー <span class="pbar"><i class="b-en${r<.3?' low':''}" style="width:${r*100}%"></i></span> ${Math.ceil(R.en)}/${st.maxEn}</span><span class="gold">時の砂 +${R.sand}</span><span>スコア ${R.score}</span><span>最大コンボ ${R.maxc}</span>`}
+const CARDS={
+ battle:{t:'たたかう',d:'ジクウモンスターとバトル！ 言葉を覚えるチャンス',art:()=>img('bug',{...BUG_COL,b:R.e.bug[0],d:R.e.bug[1]})},
+ battle2:{t:'強敵の気配',d:'手ごわい相手。そのぶん経験値と砂が多い',art:()=>img(R.e.enemies[1])},
+ quiz:{t:'博士のクイズ',d:'この時代のクイズ。正解で時の砂とEXP',art:()=>img('quiz')},
+ chest:{t:'時のたからばこ',d:'時の砂が手に入るかも？',art:()=>img('chest')},
+ rest:{t:'たき火で休む',d:'エネルギーを40%回復',art:()=>img('rest')},
+ rival:{t:'？？？の気配',d:'黒い潜水艇が近づいてくる……',art:()=>img('rival',RIVAL_SUB_COL)}
+};
+function toMap(){if(!R)return;if(R.step>=R.steps){startBattle(R.stage===3?'boss':'mid');return}
+ show('map',R.e.key);$('#mapTitle').textContent=`${R.e.name} ${R.era+1}-${R.stage+1}「${R.e.stages[R.stage]}」`;
+ $('#mapRoute').innerHTML=Array.from({length:R.steps+1},(_,i)=>`<i class="${i<R.step?'done':i===R.step?'now':''}${i===R.steps?' boss':''}"></i>`).join('<b></b>');
+ const pool=['quiz','chest','rest','battle','battle2'];if(R.era>=3&&!R.rivalDone)pool.push('rival','rival');
+ let a,b;if(R.step===0){a='battle';b=pick(['battle2','quiz'])}else{a=Math.random()<.6?pick(['battle','battle2']):pick(pool);do{b=pick(pool)}while(b===a)}
+ if(!/battle/.test(a)&&!/battle/.test(b)&&Math.random()<.6)a='battle';
+ $('#mapCards').innerHTML=[a,b].map((k,i)=>`<button class="pbox card" data-card="${k}"><img class="px" src="${CARDS[k].art()}" alt=""><span class="ct"><span class="dim">${i+1}.</span> ${CARDS[k].t}</span><small>${CARDS[k].d}</small></button>`).join('');
+ $$('[data-card]').forEach(b=>b.addEventListener('click',()=>pickCard(b.dataset.card)));runInfo();setTimeout(()=>{const f=$('[data-card]');f&&f.focus({preventScroll:true})},30)}
+$('#mapQuit').addEventListener('click',()=>endRun(false,true));
+function pickCard(k){tone(800,.05);if(k==='battle')startBattle('normal');else if(k==='battle2')startBattle('strong');else if(k==='rival'){R.rivalDone=true;playStory(RIVAL_PRE,'',()=>startBattle('rival'),R.e.key)}else if(k==='quiz')quizEvent(()=>{R.step++;toMap()});else if(k==='chest')chestEvent();else if(k==='rest')restEvent()}
+function chestEvent(){const r=Math.random();let txt;if(r<.75){const v=sandGain((15+rnd(20))*powMul());txt=`ふたを開けると、キラキラした「時の砂」があふれだした！\n時の砂 +${v}`;jingle([880,1100,1320])}else{const st=ST(),h=Math.round(st.maxEn*.25);R.en=Math.min(st.maxEn,R.en+h);txt=`中には、古い時計のゼンマイが入っていた。\nマティ号にとりつけると、エネルギーが ${h} 回復した！`;jingle([660,880])}persist();
+ showEvent('時のたからばこ',txt,[{t:'つぎへ',fn:()=>{R.step++;toMap()}}],img('chest'))}
+function restEvent(){const st=ST(),h=Math.round(st.maxEn*.4);R.en=Math.min(st.maxEn,R.en+h);jingle([523,659,784]);showEvent('たき火で休む',`ぱちぱちと火がはぜる。マティ号を少し休ませよう。\nエネルギーが ${h} 回復した！\n\n${M}「${pick(TIPS)}」`,[{t:'つぎへ',fn:()=>{R.step++;toMap()}}],img('rest'))}
+function quizEvent(done,q){q=q||pick(R.e.quiz);const opts=shuffle(q.a.map((t,j)=>({t,ok:j===0})));
+ showEvent('博士のクイズ',`${M}「${q.q}」`,opts.map(o=>({t:o.t,fn:()=>{const ok=o.ok;S.rec.quizOk+=ok?1:0;if(R)R.quizOk+=ok?1:0;
+  let txt=ok?'せいかい！':'ざんねん……。こたえは「'+q.a[0]+'」';if(ok){tone(990,.15,'triangle',.06);if(R){const v=sandGain(8*powMul());gainExp(Math.round(6*powMul()));txt+=`\n時の砂 +${v}`}}else tone(150,.2,'sawtooth',.05);
+  checkAch();persist();showEvent(ok?'せいかい！':'ざんねん',`${txt}\n\n${M}「${q.e}」`,[{t:'つぎへ',fn:done}],MATI_URL())}})),MATI_URL())}
+
+/* イベント画面 */
+let evOpts=[];
+function showEvent(title,text,opts,art){show('event');$('#evTitle').textContent=title;$('#evText').textContent=text;const a=$('#evArt');if(art){a.src=art;a.classList.remove('hidden')}else a.classList.add('hidden');
+ evOpts=opts;$('#evOpts').innerHTML=opts.map((o,i)=>`<button data-ev="${i}"><span class="k">${opts.length>1?(i+1)+'.':'▶'}</span>${esc(o.t)}</button>`).join('');
+ $$('[data-ev]').forEach(b=>b.addEventListener('click',()=>evChoose(+b.dataset.ev)));setTimeout(()=>{const f=$('[data-ev]');f&&f.focus({preventScroll:true})},30)}
+function evChoose(i){const o=evOpts[i];if(!o)return;evOpts=[];o.fn&&o.fn()}
+
+/* ===================== バトル ===================== */
+function enemyFor(kind){const e=R.e;if(kind==='boss')return e.boss;if(kind==='rival')return'rival';if(kind==='mid'||kind==='strong')return e.enemies[1];return Math.random()<.7?e.enemies[0]:e.enemies[1]}
+function startBattle(kind){const e=R.e,id=enemyFor(kind),boss=kind==='boss',mid=kind==='mid',rival=kind==='rival',strong=kind==='strong';
+ const lv=1+R.era*5+R.stage+(boss?4:mid?3:strong?2:rnd(2));const pm=powMul();
+ const hp=Math.round((boss?150:mid?110:strong?70:45)*pm*(rival?1.5:1));
+ B={kind,id,boss,mid,rival,strong,lv,hp,max:hp,g:0,atkT:(rival?24:boss?7.2:mid?6.8:6.5)*ST().slow*Math.max(.75,1-R.stage*.05),atk:Math.round(((boss?10:mid?8:strong?7:6)+R.era*2.6)*(1+R.stage*.1)),stun:0,ty:null,word:null,state:'play',bi:0};
+ S.met[id]=1;persist();show('battle',e.key);$('#eArtWrap .plat').style.setProperty('--plat',e.plat);$('#pArtWrap .plat').style.setProperty('--plat',e.plat);
+ const col=id==='bug'?{...BUG_COL,b:e.bug[0],d:e.bug[1]}:undefined;
+ $('#eArt').className=boss||mid?'boss':'';$('#eArt').innerHTML=`<img class="px" src="${id==='rival'?img('rival',RIVAL_SUB_COL):img(id,col)}" alt="">`;
+ $('#pArt').src=img(TSUB_ART,TSUB_COL,true);
+ const nm=(mid?'ヌシ・':strong?'つよい ':'')+ENEMY[id].n;B.name=nm;
+ $('#eName').textContent=nm;$('#eLv').textContent=rival?'RIVAL':'Lv'+lv;$('#eAtkLbl').textContent=rival?'GOAL':'ATK';
+ $('#wTag').classList.toggle('hidden',!(boss||mid||rival));$('#wTag').textContent=boss?'ボス戦！':mid?'ヌシ戦！':'ライバル勝負！';
+ renderParty();msg(rival?'クロウの<b>ブラックフィン号</b>が勝負をいどんできた！':mid?`ステージのヌシ、<b>${esc(nm)}</b>があらわれた！`:`<b>${esc(nm)}</b>があらわれた！`);
+ const go=()=>{B.state='play';nextWord()};
+ if(boss&&e.bossIntro&&!S.seen['bi'+R.era]){S.seen['bi'+R.era]=1;persist();B.state='wait';playStory(e.bossIntro,'',()=>{show('battle',e.key);go()},e.key)}else go();updHUD()}
+function stagePool(){const e=R.e;return e.words.slice(0,Math.min(12,(R.stage+1)*3+(R.stage===3?3:0)))}
+function nextWord(){const e=R.e;let w;
+ if(B.boss){const L=e.boss_w;w=L[B.bi%L.length];B.bi++}
+ else if(B.rival){const all=ERAS.slice(0,R.era+1).flatMap(x=>x.words);w=pick(all)}
+ else{const base=stagePool();const L=S.learned[R.era]||[];const fresh=base.filter(x=>!L.includes(e.words.indexOf(x))&&!R.recent.includes(x.w));
+  const pool=fresh.length&&Math.random()<.5?fresh:base.filter(x=>!R.recent.includes(x.w));w=pick(pool.length?pool:base);R.recent.push(w.w);if(R.recent.length>4)R.recent.shift()}
+ B.word=w;B.ty=new Typer(w.r);renderWord()}
+function renderWord(){const ty=B.ty,w=B.word;if(!ty)return;$('#wDisp').textContent=w.w;const rd=[...w.r],dc=ty.doneChars();$('#wKana').innerHTML=`<span class="done">${esc(rd.slice(0,dc).join(''))}</span>${esc(rd.slice(dc).join(''))}`;
+ const rest=ty.rest();$('#rTyped').textContent=ty.typed;$('#rNext').textContent=rest[0]||'';$('#rRest').textContent=rest.slice(1)}
+function msg(h){$('#msg').innerHTML=h}
+function renderParty(){const p=S.party;$('#partyMini').innerHTML=p.map(k=>`<img class="px" src="${img(k)}" alt="${COMP[k].n}" title="${COMP[k].n}：${COMP[k].sk}">`).join('');
+ $('#spWrap').classList.toggle('hidden',!p.length);if(p.length)$('#spNext').src=img(p[R.spIdx%p.length])}
+function updHUD(){if(!B)return;const st=ST(),hr=B.hp/B.max,er=R.en/st.maxEn;$('#ehp').style.width=hr*100+'%';$('#ehp').classList.toggle('low',hr<.3);$('#eatk').style.width=clamp(B.g,0,1)*100+'%';
+ $('#pEn').style.width=clamp(er,0,1)*100+'%';$('#pEn').classList.toggle('low',er<.3);$('#pEnTxt').textContent=`${Math.max(0,Math.ceil(R.en))} / ${st.maxEn}`+(R.shield?`　バリア×${R.shield}`:'')+(R.buff?`　2倍×${R.buff}`:'');
+ $('#pLv').textContent='Lv'+S.lv;$('#pExp').style.width=clamp(S.exp/needExp(S.lv),0,1)*100+'%';
+ $('#comboV').textContent=R.combo;$('#kpmV').textContent=R.tt>3?Math.round(R.keys/(R.tt/60)):0;$('#accV').textContent=(R.keys+R.miss?Math.round(R.keys/(R.keys+R.miss)*100):100)+'%';
+ $('#spBar').style.width=R.sp+'%';$('#spBtn').disabled=R.sp<100||!S.party.length}
+function floatTxt(txt,cls,onEnemy){const f=$('#field'),d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;const r=f.getBoundingClientRect();
+ d.style.left=(onEnemy?r.width*.66:r.width*.18)+rnd(40)+'px';d.style.top=(onEnemy?r.height*.2:r.height*.42)+'px';f.appendChild(d);setTimeout(()=>d.remove(),900)}
+function beam(foe){const f=$('#field'),d=document.createElement('div');d.className='beam'+(foe?' foe':'');const r=f.getBoundingClientRect();d.style.left=r.width*.36+'px';d.style.top=r.height*.48+'px';d.style.width=r.width*.32+'px';
+ d.style.rotate='-14deg';if(foe)d.style.transformOrigin='right center';f.appendChild(d);setTimeout(()=>d.remove(),300)}
+function onType(ch){if(!B||B.state!=='play'||!B.ty||P)return;const r=B.ty.key(ch);
+ if(r==='miss'){R.miss++;S.rec.miss++;R.combo=0;const wb=$('#wordBox');wb.classList.remove('miss');void wb.offsetWidth;wb.classList.add('miss');tone(110,.07,'sawtooth',.03);updHUD();return}
+ R.keys++;S.rec.keys++;R.sp=Math.min(100,R.sp+1.1*ST().spRate*(1+Math.min(R.combo,40)*.02));tone(700+(R.combo%8)*40,.025,'square',.025);renderWord();if(r==='done')wordDone();updHUD()}
+function wordDone(){const w=B.word,ty=B.ty,st=ST();R.combo++;R.maxc=Math.max(R.maxc,R.combo);S.rec.maxCombo=Math.max(S.rec.maxCombo,R.combo);S.rec.words++;
+ const len=ty.typed.length,cm=1+Math.min(R.combo,30)*.025;let dmg=Math.round(st.atk*(.7+len*.09)*cm*(.9+Math.random()*.2));if(R.buff>0){dmg*=2;R.buff--}
+ learn(w);hit(dmg);R.score+=Math.round(len*10*cm);
+ msg(`<b>【${esc(w.w)}】</b>${esc(w.m)}`);
+ if(B.hp>0){B.ty=null;setTimeout(()=>{if(B&&B.state==='play')nextWord()},180)}}
+function learn(w){const ei=R.era;const idx=R.e.words.indexOf(w);if(idx<0)return;const L=S.learned[ei]||(S.learned[ei]=[]);if(!L.includes(idx)){L.push(idx);toast('時空図鑑に「'+w.w+'」を記録！ （'+R.e.name+' '+L.length+'/12）')}}
+function hit(dmg){if(!B||B.state!=='play')return;B.hp=Math.max(0,B.hp-dmg);beam(false);const pa=$('#pArt');pa.classList.remove('fire');void pa.offsetWidth;pa.classList.add('fire');
+ const ea=$('#eArt');ea.classList.remove('hit');void ea.offsetWidth;ea.classList.add('hit');floatTxt(dmg,'',true);tone(300,.08,'square',.05);updHUD();if(B.hp<=0)win()}
+function enemyAttack(){if(B.rival){B.state='over';B.ty=null;tone(150,.3,'sawtooth',.05);msg('ブラックフィン号が先にゴールした……！');setTimeout(()=>playStory([[C,'へっ、まだまだだな！ 出直してきな！']],'',()=>{R.step++;toMap()},R.e.key),1000);return}
+ B.g=0;beam(true);$('#field').classList.remove('shake');void $('#field').offsetWidth;$('#field').classList.add('shake');
+ if(R.shield>0){R.shield--;floatTxt('バリア！','heal');msg('バリアが攻撃をふせいだ！');tone(1200,.1,'triangle',.05)}
+ else{R.en-=B.atk;R.combo=0;R.hurt=1;floatTxt('-'+B.atk,'bad');tone(80,.25,'sawtooth',.07);msg(`<b>${esc(B.name)}</b>の時空アタック！ エネルギーが ${B.atk} へった！`);if(R.en<=0){R.en=0;updHUD();lose();return}}updHUD()}
+function special(){if(!B||B.state!=='play'||R.sp<100||!S.party.length||P)return;const k=S.party[R.spIdx%S.party.length],c=COMP[k],st=ST();R.sp=0;R.spIdx++;jingle([880,1100,1320,1760],70,'square');
+ msg(`<b>${c.n}</b>の「${c.sk}」！`);floatTxt(c.sk+'！','heal');
+ if(k==='tops')hit(st.atk*4);else if(k==='shiba'){B.stun=5;hit(Math.round(st.atk*1.5))}else if(k==='mike'){const h=Math.round(st.maxEn*.3);R.en=Math.min(st.maxEn,R.en+h);floatTxt('+'+h,'heal');hit(Math.round(st.atk*1.2))}
+ else if(k==='chun'){const v=sandGain(12*powMul());toast('時の砂 +'+v);hit(st.atk*2)}else if(k==='poppo'){R.buff+=3;hit(Math.round(st.atk*1.2))}
+ else if(k==='hayate'){[0,250,500].forEach(t=>setTimeout(()=>hit(Math.round(st.atk*1.5)),t))}else if(k==='genta'){B.g=0;hit(st.atk*2)}else if(k==='pochi'){R.shield+=2;hit(Math.round(st.atk*1.5))}
+ renderParty();updHUD()}
+$('#spBtn').addEventListener('click',special);
+function win(){B.state='over';B.ty=null;const ea=$('#eArt');ea.classList.add('dead');$('#wDisp').textContent='';$('#wKana').textContent='';$('#rTyped').textContent='';$('#rNext').textContent='';$('#rRest').textContent='';
+ const e=R.e,mul=powMul();
+ if(B.rival){S.rec.rivalWin++;const v=sandGain(60*mul);gainExp(Math.round(25*mul));jingle([523,659,784,1046]);msg(`ライバル勝負に勝った！ 時の砂 +${v}`);checkAch();persist();setTimeout(()=>playStory([[C,'ちっ……やるじゃねえか。次は負けねえからな！']],'',()=>{R.step++;toMap()},e.key),1300);return}
+ R.kills++;S.rec.kills++;if(B.boss)S.rec.boss++;if(B.mid)S.rec.mid++;
+ const ex=Math.round((B.boss?45:B.mid?26:B.strong?13:8)*mul),v=sandGain((B.boss?40:B.mid?20:B.strong?9:5)*mul);gainExp(ex);R.score+=B.boss?2000:B.mid?800:B.strong?450:300;
+ jingle(B.boss||B.mid?[523,659,784,1046,1318]:[784,1046]);msg(`<b>${esc(B.name)}</b>をたおした！ EXP +${ex}　時の砂 +${v}`);checkAch();persist();
+ const end=B.boss||B.mid;setTimeout(()=>{if(!R)return;if(end){if(B&&B.boss)eraQuiz();else result(0)}else{R.step++;toMap()}},end?1700:1200)}
+function lose(){B.state='over';B.ty=null;jingle([400,300,200,150],160,'sawtooth');msg('タイムエネルギーが切れた……！');
+ setTimeout(()=>endRun(false),1400)}
+function endRun(clear,quit){const r=R;if(!r){toHub();return}persist();
+ if(quit){toHub(`おかえり！ 今回の探検で 時の砂 <b>${r.sand}</b>、EXP <b>${r.exp}</b> を手に入れたよ。`);return}
+ showEvent('緊急帰還！',`タイムエネルギーが切れて、研究所に自動で帰ってきた。\n\n手に入れたもの　時の砂 +${r.sand}　EXP +${r.exp}\n（手に入れた砂と経験値、図鑑の言葉はそのまま残るよ）\n\n${M}「おしかったね！ 前のステージでレベルを上げたり、改造でエネルギーをふやしたりしてみよう。」`,[{t:'研究所へ',fn:()=>toHub()}],MATI_URL())}
+
+/* 時代クイズ → リザルト */
+function eraQuiz(){const qs=shuffle(R.e.quiz.slice()).slice(0,3);let i=0,ok0=R.quizOk;
+ const next=()=>{if(i>=qs.length){result(R.quizOk-ok0);return}const q=qs[i++];quizEvent(next,q);$('#evTitle').textContent=`時代クイズ ${i} / ${qs.length}`};next()}
+function result(qok){const e=R.e,i=R.era,s=R.stage,key=i+'-'+s,kpm=R.tt>3?Math.round(R.keys/(R.tt/60)):0,acc=R.keys/Math.max(1,R.keys+R.miss);R.score+=qok*300;
+ const rank=acc>=.95&&kpm>=200?'S':acc>=.9&&kpm>=140?'A':acc>=.8?'B':'C';
+ const got=[true,acc>=.9,STAR3[s].f(R,kpm)];const rec=S.stages[key]||(S.stages[key]={clear:false,stars:[false,false,false],best:0});
+ const firstStage=!rec.clear;const newStars=got.map((g,j)=>g&&!rec.stars[j]);rec.clear=true;rec.stars=rec.stars.map((v,j)=>v||got[j]);if(R.score>rec.best)rec.best=R.score;
+ const firstEra=s===3&&!S.cleared.includes(i);if(firstEra){S.cleared.push(i);if(!S.party.includes(e.comp))S.party.push(e.comp)}
+ const bonus=sandGain((s===3?80:30)*powMul()+newStars.filter(Boolean).length*20);checkAch();persist();
+ show('reward',e.key);$('#rwTitle').textContent=`${e.name} ${i+1}-${s+1}「${e.stages[s]}」クリア！`;$('#rwGem').src=s===3?gemImg(e.gem):img('gem',{w:'#fff',c:'#ffd84a',d:'#a07a10'});
+ $('#rwStars').innerHTML=got.map((g,j)=>`<div class="rs${g?' on':''}${newStars[j]?' new':''}"><span>★</span>${['クリア','正確さ90%以上',STAR3[s].t][j]}${newStars[j]?' <b>NEW!</b>':''}</div>`).join('');
+ $('#rwRows').innerHTML=[['スコア',R.score+' 点'],['たおした数',R.kills],['最大コンボ',R.maxc],['正確さ',Math.round(acc*100)+' %'],['速さ',kpm+' KPM'],...(s===3?[['クイズ',qok+' / 3']]:[]),['時の砂',`+${R.sand}`]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('#rwRank').textContent=rank;jingle([523,659,784,1046,1318,1568],120);
+ const nw=$('#rwNew');const lines=[];
+ if(firstEra){const c=COMP[e.comp];lines.push(`<img class="px" src="${img(e.comp)}" alt=""><div><div class="gold">新しい仲間：${c.n}</div><div>必殺技「${c.sk}」── ${c.d}</div><div class="dim">「${e.name}のカケラ」を取りもどした！</div></div>`)}
+ else if(firstStage&&s<3){lines.push(`<img class="px" src="${img('gem',{w:'#fff',c:'#ffd84a',d:'#a07a10'})}" alt=""><div><div class="gold">新しいステージが開いた！</div><div>${e.name} ${i+1}-${s+2}「${e.stages[s+1]}」（探検家Lv${reqLv(i,s+1)}から）</div></div>`)}
+ if(lines.length){nw.classList.remove('hidden');nw.innerHTML=lines.join('')}else nw.classList.add('hidden');
+ $('#rwOk').focus({preventScroll:true});R.firstEra=firstEra}
+$('#rwOk').addEventListener('click',afterReward);
+function afterReward(){if(CUR!=='reward')return;const r=R,e=r.e;
+ if(r.firstEra){playStory(e.outro,'',()=>{if(e.final){playStory(ENDING,'エピローグ',()=>toHub('ありがとう、時空タイピングマスター！ これからも★と図鑑のコンプリートをめざそう。'),'tunnel')}else toHub(`<b>${e.name}</b>のカケラ、たしかに受け取ったよ！ ${nextGoal()}`)},e.key)}
+ else{const i=r.era;R=null;toStages(i)}}
+
+/* 博士のクイズ（練習） */
+function practiceQuiz(){const eras=ERAS.filter((e,i)=>eraOpen(i));const qs=shuffle(eras.flatMap(e=>e.quiz)).slice(0,10);let i=0,ok=0;
+ const next=()=>{if(i>=qs.length){const v=ok*5;S.sand+=v;checkAch();persist();showEvent('クイズ結果',`${qs.length}問中 ${ok}問 せいかい！\n時の砂 +${v}\n\n${M}「${ok>=8?'すばらしい！ キミはもう歴史博士だね！':ok>=5?'いい調子！ 図鑑を読み返すと、もっと覚えられるよ。':'時空図鑑を読んで、もう一度ちょうせんしてみよう！'}」`,[{t:'研究所へ',fn:()=>toHub()}],MATI_URL());return}
+  const q=qs[i++];const opts=shuffle(q.a.map((t,j)=>({t,ok:j===0})));
+  showEvent(`博士のクイズ ${i} / ${qs.length}`,q.q,opts.map(o=>({t:o.t,fn:()=>{if(o.ok){ok++;S.rec.quizOk++;tone(990,.15,'triangle',.06)}else tone(150,.2,'sawtooth',.05);
+   showEvent(o.ok?'せいかい！':'ざんねん',(o.ok?'':'こたえは「'+q.a[0]+'」\n\n')+q.e,[{t:'つぎへ',fn:next}],MATI_URL())}})),MATI_URL())};
+ show('event','lab');next()}
+
+/* 図鑑 */
+let dexTab='w',dexEra=0;
+function toDex(){show('dex','lab');renderDex()}
+function renderDex(){const tabs=[['w','ことば'],['m','モンスター'],['c','仲間']];
+ $('#dexTabs').innerHTML=tabs.map(([k,n])=>`<button class="sm${dexTab===k?' on':''}" data-dt="${k}">${n}</button>`).join('');
+ $$('[data-dt]').forEach(b=>b.addEventListener('click',()=>{dexTab=b.dataset.dt;renderDex()}));
+ $('#dexEras').classList.toggle('hidden',dexTab!=='w');
+ $('#dexEras').innerHTML=ERAS.map((e,i)=>`<button class="sm${dexEra===i?' on':''}" data-de="${i}">${e.name} ${(S.learned[i]||[]).length}/${e.words.length}</button>`).join('');
+ $$('[data-de]').forEach(b=>b.addEventListener('click',()=>{dexEra=+b.dataset.de;renderDex()}));
+ const body=$('#dexBody');
+ if(dexTab==='w'){const e=ERAS[dexEra],L=S.learned[dexEra]||[];body.innerHTML=`<div class="dim" style="margin-bottom:6px">${e.name}（${e.year}）── バトルで打った言葉が記録されるよ</div><div class="wlist">`+e.words.map((w,i)=>L.includes(i)?`<div><b>${esc(w.w)}</b><span class="r">${esc(w.r)}</span><br>${esc(w.m)}</div>`:`<div class="lock">？？？？<br>この時代のバトルで出会うと記録される</div>`).join('')+'</div>'}
+ else if(dexTab==='m'){body.innerHTML='<div class="mgrid">'+ENEMY_ORDER.map(id=>{const m=S.met[id],en=ENEMY[id];const src=id==='rival'?img('rival',RIVAL_SUB_COL):id==='bug'?img('bug',{...BUG_COL,b:'#3fae5a',d:'#1f6a30'}):img(id);return `<div class="mcard${m?'':' lock'}"><img class="px" src="${src}" alt=""><div><b>${m?en.n:'？？？'}</b>${m?esc(en.d):'まだ出会っていない'}</div></div>`}).join('')+'</div>'}
+ else{body.innerHTML='<div class="mgrid">'+Object.entries(COMP).map(([k,c])=>{const h=S.party.includes(k);return `<div class="mcard${h?'':' lock'}"><img class="px" src="${img(k)}" alt=""><div><b>${h?c.n:'？？？'}</b>${h?`必殺技「${c.sk}」<br>${c.d}`:ERAS[c.era].name+'をクリアすると仲間になる'}</div></div>`}).join('')+'</div>'}}
+
+/* 改造 */
+function toLab(){show('lab','lab');renderLab()}
+const labCost=L=>Math.round(L.base*(1+S.lab[L.k]*.8));
+function renderLab(){$('#labSand').textContent=S.sand;$('#labBody').innerHTML=`<div class="dim" style="margin-bottom:8px">${M}「時の砂を使って、マティ号をパワーアップしよう！」</div>`+LAB.map(L=>{const lv=S.lab[L.k],mx=lv>=L.max,c=labCost(L);
+ return `<div class="labRow"><img class="px" src="${img('gem',L.col)}" alt=""><div><b>${L.n}</b>　<span class="dim">${L.d}</span><div class="lvdots">${Array.from({length:L.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div></div><button class="sm" data-lab="${L.k}" ${mx||S.sand<c?'disabled':''}>${mx?'MAX':'改造 '+c+'砂'}</button></div>`}).join('');
+ $$('[data-lab]').forEach(b=>b.addEventListener('click',()=>{const L=LAB.find(x=>x.k===b.dataset.lab),c=labCost(L);if(S.sand<c||S.lab[L.k]>=L.max)return;S.sand-=c;S.lab[L.k]++;jingle([660,880,1100]);toast(L.n+' を改造した！');checkAch();persist();renderLab()}))}
+
+/* 実績 */
+const totalLearned=()=>Object.values(S.learned).reduce((a,l)=>a+l.length,0);
+const ACH=[
+ ['w1','はじめの一打','言葉を1つ打つ',10,()=>S.rec.words>=1],['w100','ことば集め','言葉を100こ打つ',80,()=>S.rec.words>=100],['w500','ことばの達人','言葉を500こ打つ',300,()=>S.rec.words>=500],
+ ['k30','モンスターハンター','30体たおす',80,()=>S.rec.kills>=30],['b3','ボスキラー','ボスを3体たおす',150,()=>S.rec.boss>=3],
+ ['c1','時代をこえて','はじめてカケラを取りもどす',50,()=>S.cleared.length>=1],['c4','時の旅人','4つのカケラを集める',300,()=>S.cleared.length>=4],['c8','時空タイピングマスター','8つのカケラをすべて集める',1000,()=>S.cleared.length>=8],['m10','ヌシハンター','ステージのヌシを10回たおす',200,()=>S.rec.mid>=10],['s24','★あつめ','★を24こ集める',200,()=>totalStars()>=24],['s60','★マスター','★を60こ集める',600,()=>totalStars()>=60],['s96','★コンプリート','★を96こすべて集める',2000,()=>totalStars()>=96],
+ ['q10','クイズ博士','クイズに10問正解',80,()=>S.rec.quizOk>=10],['q40','歴史博士','クイズに40問正解',300,()=>S.rec.quizOk>=40],
+ ['cb30','コンボ30','30コンボを出す',100,()=>S.rec.maxCombo>=30],['cb80','コンボ80','80コンボを出す',300,()=>S.rec.maxCombo>=80],
+ ['rv1','ライバル撃破','クロウとの勝負に勝つ',100,()=>S.rec.rivalWin>=1],['rv5','永遠のライバル','クロウとの勝負に5回勝つ',400,()=>S.rec.rivalWin>=5],
+ ['d48','図鑑はんぶん','言葉を48こ図鑑に記録',200,()=>totalLearned()>=48],['d96','図鑑コンプリート','言葉を96こすべて記録',1000,()=>totalLearned()>=96],
+ ['lv10','一人前の探検家','探検家Lv10',100,()=>S.lv>=10],['lv20','ベテラン探検家','探検家Lv20',250,()=>S.lv>=20],['lv35','伝説の探検家','探検家Lv35',600,()=>S.lv>=35],['lab','博士の技術','改造をどれか1つMAXにする',200,()=>LAB.some(L=>S.lab[L.k]>=L.max)]
+];
+function checkAch(){ACH.forEach(([k,n,d,rw,f])=>{if(!S.ach.includes(k)&&f()){S.ach.push(k);S.sand+=rw;toast(`実績「${n}」達成！ 時の砂 +${rw}`);tone(1320,.15,'triangle',.05)}});persist()}
+function toAch(){show('ach','lab');$('#achCount').textContent=`${S.ach.length} / ${ACH.length}`;$('#achBody').innerHTML=ACH.map(([k,n,d,rw])=>{const done=S.ach.includes(k);return `<div class="achRow${done?' done':''}"><div class="ck">${done?'✓':''}</div><div><b>${n}</b><small>${d}</small></div><span class="gold">${rw}砂</span></div>`}).join('')}
+
+/* ===================== 一時停止 ===================== */
+let P=false;
+function pause(on){P=on;$('#pause').classList.toggle('hidden',!on);if(on)$('#pzGo').focus()}
+$('#pzGo').addEventListener('click',()=>pause(false));
+$('#pzQuit').addEventListener('click',()=>{pause(false);if(B)B.state='over';endRun(false,true)});
+
+/* ===================== 入力 ===================== */
+function begin(){tone(880,.06);if(!S.seen.prologue){S.seen.prologue=1;persist();playStory(PROLOGUE,'プロローグ',()=>toHub(),'lab')}else toHub()}
+addEventListener('keydown',e=>{let k=e.key;if(!k||k==='Unidentified'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;if(k.length===1)k=k.toLowerCase();
+ const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+ if(P){if(k==='Escape'){e.preventDefault();pause(false)}return}
+ switch(CUR){
+  case'title':if(k==='Enter'||k===' '){e.preventDefault();begin()}break;
+  case'story':if(k==='Enter'||k===' '){e.preventDefault();advanceStory()}else if(k==='Escape')skipStory();break;
+  case'hub':if(/^[1-6]$/.test(k))menu(['eras','lab','dex','pquiz','ach','snd'][+k-1]);break;
+  case'eras':if(/^[1-8]$/.test(k)&&eraOpen(+k-1))toStages(+k-1);else if(k==='Escape')toHub();break;
+  case'stages':if(/^[1-4]$/.test(k)&&stageOpen(selEra,+k-1))startRun(selEra,+k-1);else if(k==='Escape')toEras();break;
+  case'map':if(k==='1'||k==='2'){const b=$$('[data-card]')[+k-1];b&&pickCard(b.dataset.card)}else if(k==='Escape')endRun(false,true);break;
+  case'event':if(/^[1-9]$/.test(k)&&evOpts.length>1){e.preventDefault();evChoose(+k-1)}else if((k==='Enter'||k===' ')&&!onBtn&&evOpts.length===1){e.preventDefault();evChoose(0)}break;
+  case'reward':if((k==='Enter'||k===' ')&&!onBtn){e.preventDefault();afterReward()}break;
+  case'battle':if(k==='Escape'){e.preventDefault();pause(true)}else if(k===' '){e.preventDefault();special()}else if(/^[a-z0-9\-]$/.test(k)){e.preventDefault();onType(k)}break;
+  case'dex':case'lab':case'ach':if(k==='Escape')toHub();break}});
+$('#scr-title').addEventListener('click',begin);
+const ki=$('#ki');
+ki.addEventListener('input',()=>{const v=ki.value.toLowerCase();ki.value='';for(const ch of v){if(CUR==='battle'&&/[a-z0-9\-]/.test(ch))onType(ch)}});
+$('#field').addEventListener('pointerdown',()=>ki.focus({preventScroll:true}));$('#wordBox').addEventListener('pointerdown',()=>ki.focus({preventScroll:true}));
+
+/* ===================== ループ ===================== */
+let last=performance.now(),bgAcc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ bgAcc+=dt;if(bgAcc>1/20){bgAcc=0;drawScene(bx,bgKey,t)}
+ if(CUR==='battle'&&B&&B.state==='play'&&!P&&R){R.tt+=dt;if(B.stun>0)B.stun-=dt;else{B.g+=dt/B.atkT;if(B.g>=1)enemyAttack()}
+  if(Math.floor(t*10)!==Math.floor((t-dt)*10))updHUD()}
+ requestAnimationFrame(loop)}
+function start(d){loadSave();if(d&&d.S)S=Object.assign(NEWSAVE(),d.S);$('#titleSub').src=img(TSUB_ART,TSUB_COL);show('title','tunnel');requestAnimationFrame(loop)}
+window.claude?.hot?.snapshot?.(()=>({S}));
+const hot=window.claude?.hot;if(hot&&hot.ready)hot.ready(start);else start(hot?.data||{});
+window.__G={img,RIVAL_SUB_COL,get S(){return S},get R(){return R},get B(){return B},ERAS,Typer};
+}
+</script>
+</body>
+</html>
