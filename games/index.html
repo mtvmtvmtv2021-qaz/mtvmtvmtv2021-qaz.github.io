@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="ブラウザゲーム コレクション">
 <meta property="og:image" content="https://mtvmtvmtv2021-qaz.github.io/games/icon-512.png">
-<meta name="claude:search" content="自作のブラウザゲームをまとめたゲーム棚のようなサイト。3Dアクション、ホラー、シューティング、ゾンビRPG、推理アドベンチャー、タイピングRPGの8作品を並べ、主人公タイプがわかる心理テストと今日のゲーム占いもある。ジャンルで絞り込み、選んだソフトがドット絵のゲーム機に差しこまれる演出のあとで遊びに行ける。ポートフォリオ、作品一覧、リンク集。">
-<meta name="description" content="無料・登録不要でブラウザから遊べる自作ゲームのまとめ。3Dアクション、ホラー、シューティング、ゾンビサバイバル、推理ミステリー、タイピングRPGなど8作品。">
+<meta name="claude:search" content="自作のブラウザゲームをまとめたゲーム棚のようなサイト。3Dアクション、ホラー、シューティング、ゾンビRPG、推理アドベンチャー、タイピングRPGの12作品を並べ、主人公タイプがわかる心理テストと今日のゲーム占いもある。ジャンルで絞り込み、選んだソフトがドット絵のゲーム機に差しこまれる演出のあとで遊びに行ける。ポートフォリオ、作品一覧、リンク集。">
+<meta name="description" content="無料・登録不要でブラウザから遊べる自作ゲームのまとめ。3Dアクション、ホラー、シューティング、ゾンビサバイバル、推理ミステリー、変形メカアクション、タイピングRPGなど12作品。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ a{color:inherit}
 .facts li{border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:15px}
 .facts li:first-child{background:var(--yel);color:#1c1914;border-color:var(--yel)}
 .shelf{margin-top:clamp(24px,4vw,44px);position:relative}
-.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);align-items:end;padding:0 clamp(8px,2vw,24px)}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);align-items:end;padding:0 clamp(8px,2vw,24px)}
 .row .sb{display:block;width:100%;border:0;cursor:pointer;aspect-ratio:3/4;border-radius:10px 10px 4px 4px;background:#0c0b09;padding:7% 7% 0;box-shadow:0 10px 18px -8px rgba(0,0,0,.55),inset 0 -14px 0 rgba(255,255,255,.07);transform-origin:bottom center;transition:transform .25s}
 .row .sb:nth-child(odd){transform:rotate(-2deg)}
 .row .sb:nth-child(3n){transform:translateY(4px) rotate(1.5deg)}
@@ -53,7 +53,7 @@ a{color:inherit}
 <header class="hero wrap">
   <h1>ブラウザゲーム<br><span>コレクション</span></h1>
   <p>これまでに作って公開したゲームをまとめました。どれも無料で、インストールも登録もいりません。気になるゲームを選んで、そのまま遊んでください。</p>
-  <ul class="facts"><li id="count">8作品</li><li>無料</li><li>登録不要</li><li>ブラウザで遊べる</li></ul>
+  <ul class="facts"><li id="count">12作品</li><li>無料</li><li>登録不要</li><li>ブラウザで遊べる</li></ul>
   <div class="shelf" aria-label="作品の棚">
     <div class="row" id="row"></div>
     <div class="plank"></div>
@@ -192,6 +192,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 {
 const B='https://mtvmtvmtv2021-qaz.github.io/', G='https://github.com/mtvmtvmtv2021-qaz/';
 const games=[
+ {id:'twar',t:'TRANSFORMER WAR',url:B+'transformer-war/',src:G+'transformer-war',g:['3D','アクション','シューティング'],isNew:true,
+  d:'戦闘機・人型・四脚の3形態に変形するメカで、帝国に奪われた惑星を取り戻す3Dアクション。全11作戦と巨大ボス、機体や武器のカスタマイズを楽しめる。'},
  {id:'jiku',t:'時空タイピングマスター',url:B+'jiku-typing-master/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['2D','タイピング','RPG'],isNew:true,
   d:'深海タイピングマスターの続編。マティ博士のタイムマシンで恐竜から未来まで、かくし時代をふくむ13の時代をめぐるドット絵タイピングRPG。時空の塔、ミニゲーム、年表パズル、2人対戦、マイことば練習つき。'},
  {id:'koto',t:'コトダマの国',url:B+'kotodama-no-kuni/',src:G+'mtvmtvmtv2021-qaz.github.io',g:['2D','タイピング','RPG'],isNew:true,
@@ -241,16 +243,17 @@ render();
 
 // ---- 心理テスト ----
 const Q=[
- {q:'休みの日、なにをする？',a:[['知らない場所を探検する',['micro','shinkai','koto']],['友だちと集まってワイワイ',['zombie','bunbou']],['部屋でじっくりパズルや考えごと',['tantei','neji']],['とにかく体を動かす',['sky','daken']]]},
- {q:'こわい話はすき？',a:[['大好き！もっと聞きたい',['neji','zombie']],['ちょっとだけならOK',['tantei','micro']],['にがて…',['shinkai','daken']],['気にしない。それより速さ',['sky','bunbou']]]},
+ {q:'休みの日、なにをする？',a:[['知らない場所を探検する',['micro','shinkai','koto']],['友だちと集まってワイワイ',['zombie','bunbou']],['部屋でじっくりパズルや考えごと',['tantei','neji']],['とにかく体を動かす',['sky','daken','twar']]]},
+ {q:'こわい話はすき？',a:[['大好き！もっと聞きたい',['neji','zombie']],['ちょっとだけならOK',['tantei','micro']],['にがて…',['shinkai','daken']],['気にしない。それより速さ',['sky','bunbou','twar']]]},
  {q:'ピンチのとき、どうする？',a:[['仲間を呼ぶ',['zombie','shinkai','koto']],['手元の道具でなんとかする',['bunbou','micro']],['落ちついて手がかりを探す',['tantei','neji']],['全力ダッシュで切りぬける',['sky','daken']]]},
- {q:'いちばんワクワクするのは？',a:[['海や生き物',['shinkai','micro']],['ロボットや乗り物',['sky','zombie']],['なぞとひみつ',['tantei','neji']],['必殺技とコンボ',['daken','bunbou','koto']]]}
+ {q:'いちばんワクワクするのは？',a:[['海や生き物',['shinkai','micro']],['ロボットや乗り物',['twar','sky','zombie']],['なぞとひみつ',['tantei','neji']],['必殺技とコンボ',['daken','bunbou','koto']]]}
 ];
 const TYPES={
  micro:['好奇心いっぱいの探検家タイプ','見たことのないものを見つけると、じっとしていられないあなた。小さな発見をたくさん集めるのが得意です。'],
  neji:['ひらめきのなぞとき名人タイプ','こわい場面でも頭がよく回るあなた。仕掛けやパズルを見ると「解いてみたい」と燃えるタイプです。'],
  bunbou:['工夫で勝つ発明家タイプ','あるものをうまく組み合わせて、ピンチをチャンスに変えるあなた。改造やカスタムが大好きです。'],
  sky:['スピード命のエースパイロットタイプ','決めたら一直線、反応の速さはだれにも負けないあなた。スリルがあるほど本気が出ます。'],
+ twar:['変幻自在のメカパイロットタイプ','状況に合わせてやり方をさっと変えられるあなた。ピンチのときほど、次の一手がひらめきます。'],
  zombie:['仲間思いのリーダータイプ','こまったときほどみんなをまとめるあなた。どんなピンチでも、仲間と一緒なら生きのびられます。'],
  tantei:['小さなことに気づく名探偵タイプ','人が見のがすちょっとした違いに気づくあなた。話を聞いて、うそを見ぬくのが得意かも。'],
  daken:['一気に決める集中力タイプ','スイッチが入るとものすごい集中力を出すあなた。リズムに乗ったら止まりません。'],
